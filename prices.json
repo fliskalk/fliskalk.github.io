@@ -1,0 +1,45 @@
+{
+  "aktualizovano": "2026-12-07T16:00:22.874Z",
+  "ceny": {
+    "lim-f1-multi": {
+      "cena": 269,
+      "predtim": null,
+      "ok": true
+    },
+    "lim-pci-nanolight": {
+      "cena": 539,
+      "predtim": null,
+      "ok": true
+    },
+    "fug-pci-nanofug": {
+      "cena": 649,
+      "predtim": null,
+      "ok": true
+    },
+    "sil-pci-silcofug-hvit": {
+      "cena": 219,
+      "predtim": null,
+      "ok": true
+    },
+    "avr-f1-finflyt": {
+      "cena": 279,
+      "predtim": null,
+      "ok": true
+    },
+    "avr-f1-fiberflyt": {
+      "cena": 179,
+      "predtim": null,
+      "ok": true
+    },
+    "clip-raimondi-15-100": {
+      "cena": 226,
+      "predtim": null,
+      "ok": true
+    },
+    "clip-raimondi-3-250": {
+      "cena": 703,
+      "predtim": null,
+      "ok": true
+    }
+  }
+}

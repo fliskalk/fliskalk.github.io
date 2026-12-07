@@ -1,0 +1,18 @@
+[
+  { "id": "lim-f1-multi", "kategorie": "lim", "nazev": "F1 Flislim Multi 20 kg", "obchod": "Flisekompaniet", "balení": 20, "jednotka": "kg",
+    "url": "https://www.flisekompaniet.no/produkt/f1-flislim-f1-multi-20-kg/", "spotreba": 1.3 },
+  { "id": "lim-pci-nanolight", "kategorie": "lim", "nazev": "PCI Nanolight 15 kg", "obchod": "Flisekompaniet", "balení": 15, "jednotka": "kg",
+    "url": "https://www.flisekompaniet.no/produkt/pci-flislim-nanolight-15-kg/", "spotreba": 0.9 },
+  { "id": "fug-pci-nanofug", "kategorie": "fug", "nazev": "PCI Nanofug Premium lys grå 5 kg", "obchod": "Flisekompaniet", "balení": 5, "jednotka": "kg",
+    "url": "https://www.flisekompaniet.no/produkt/pci-sementbasert-universal-fugemasse-nanofug-premium-lys-gra-5-kg/", "spotreba": 1.6 },
+  { "id": "sil-pci-silcofug-hvit", "kategorie": "silikon", "nazev": "PCI Silcofug E 310 ml hvit", "obchod": "Flisekompaniet", "balení": 1, "jednotka": "ks",
+    "url": "https://www.flisekompaniet.no/produkt/pci-silikonfugemasse-silcofug-e-310-ml-hvit/", "spotreba": 12 },
+  { "id": "avr-f1-finflyt", "kategorie": "avretting", "nazev": "F1 Finflyt 2–20 mm 20 kg", "obchod": "Flisekompaniet", "balení": 20, "jednotka": "kg",
+    "url": "https://www.flisekompaniet.no/produkt/f1-avrettingsmasse-f1-finflyt-2-20-mm-20-kg/", "spotreba": 1.7 },
+  { "id": "avr-f1-fiberflyt", "kategorie": "avretting", "nazev": "F1 Fiberflyt 5–50 mm 20 kg", "obchod": "Flisekompaniet", "balení": 20, "jednotka": "kg",
+    "url": "https://www.flisekompaniet.no/produkt/f1-avrettingsmasse-f1-fiberflyt-5-50-mm-20-kg/", "spotreba": 1.8 },
+  { "id": "clip-raimondi-15-100", "kategorie": "spony", "nazev": "Raimondi klips 1,5 mm (100 stk)", "obchod": "Modena", "balení": 100, "jednotka": "ks",
+    "url": "https://www.modena.no/produkt/klips-15mm-fug-3-12mm-til-planering-av-fliser-a-100-stk-raimondi/", "spotreba": 25 },
+  { "id": "clip-raimondi-3-250", "kategorie": "spony", "nazev": "Raimondi klips 3 mm (250 stk)", "obchod": "Modena", "balení": 250, "jednotka": "ks",
+    "url": "https://www.modena.no/produkt/klips-3mm-fug-3-12mm-til-planering-av-fliser-a-250-stk-raimondi/", "spotreba": 25 }
+]

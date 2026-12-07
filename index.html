@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>FlisKalk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{--bg:#000;--card:#0d0f0d;--line:#1f2a1f;--txt:#e8ffe8;--dim:#8aa58a;--neon:#39ff14;--warn:#ffcc00;--bad:#ff4d6d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:#000d;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+header h1{margin:0;font-size:20px;letter-spacing:1px;flex:1}
+header h1 b{color:var(--neon);text-shadow:0 0 8px #39ff1466}
+header select{width:auto;padding:4px 6px;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--neon)}
+label{display:block;font-size:13px;color:var(--dim);margin:6px 0 2px}
+input,select{width:100%;background:#000;color:var(--txt);border:1px solid #2c3a2c;border-radius:8px;padding:10px;font-size:16px}
+input:focus,select:focus{outline:none;border-color:var(--neon)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--txt);font-size:15px}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--neon)}
+button{background:#000;color:var(--neon);border:1px solid var(--neon);border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer}
+button.solid{background:var(--neon);color:#000;font-weight:700}
+button.del{color:var(--bad);border-color:#5a1f2a;padding:6px 10px;font-size:13px}
+button:disabled{opacity:.5}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:700;border-bottom:none;font-size:16px}
+.big{font-size:22px;font-weight:800;color:var(--neon)}
+.muted{color:var(--dim);font-size:13px}
+.up{color:var(--bad)} .down{color:var(--neon)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#000;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:none;border-radius:0;padding:14px 2px;color:var(--dim);font-size:13px}
+nav button.on{color:var(--neon);box-shadow:inset 0 2px 0 var(--neon)}
+.tab{display:none}.tab.on{display:block}
+.surf{border:1px dashed #2c3a2c;border-radius:10px;padding:10px;margin-bottom:10px}
+.surf-h{display:flex;gap:8px;align-items:center}
+.surf-h input{flex:1}
+.pill{display:inline-block;font-size:11px;padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--dim)}
+.quote{background:#fff;color:#111;border-radius:12px;padding:16px}
+.quote h3{margin:0 0 4px}
+.quote td,.quote th{border-color:#ddd}
+.quote th{color:#666}
+.quote .big{color:#111}
+@media print{nav,header,.noprint{display:none!important}body{background:#fff;padding:0}.tab{display:none!important}#t-zak{display:block!important}.quote{border-radius:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>FLIS<b>KALK</b> <span class="muted" id="hdrJob"></span></h1>
+  <select id="langQuick" aria-label="Language"></select>
+</header>
+<main>
+
+<!-- ============ ZAKÁZKA ============ -->
+<section class="tab on" id="t-zakazka">
+  <div class="card">
+    <h2 data-i18n="job"></h2>
+    <div class="row">
+      <div><label data-i18n="job_name"></label><input id="jobName" data-i18n-ph="job_name_ph"></div>
+      <div><label data-i18n="customer"></label><input id="jobCustomer" data-i18n-ph="customer_ph"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="surfaces"></h2>
+    <div id="surfaces"></div>
+    <div class="btns">
+      <button onclick="addSurface('floor')" data-i18n="add_floor"></button>
+      <button onclick="addSurface('wall')" data-i18n="add_wall"></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="silicone"></h2>
+    <label data-i18n="sil_len"></label>
+    <input id="silM" type="number" inputmode="decimal" min="0" step="0.5">
+    <p class="muted" data-i18n="sil_hint"></p>
+  </div>
+  <div class="card">
+    <h2 data-i18n="result"></h2>
+    <div id="sumShort"></div>
+    <div class="btns"><button class="solid" onclick="show('t-ja')" data-i18n="detail_me"></button><button onclick="show('t-zak')" data-i18n="quote_btn"></button></div>
+  </div>
+  <div class="btns noprint"><button class="del" onclick="newJob()" data-i18n="new_job"></button></div>
+</section>
+
+<!-- ============ PRO MĚ ============ -->
+<section class="tab" id="t-ja">
+  <div class="card"><h2 data-i18n="mat_buy"></h2><div id="matTable"></div></div>
+  <div class="card"><h2 data-i18n="me_sum"></h2><div id="meTable"></div></div>
+</section>
+
+<!-- ============ ZÁKAZNÍK ============ -->
+<section class="tab" id="t-zak">
+  <div class="quote" id="quote"></div>
+  <div class="btns noprint">
+    <button class="solid" onclick="shareQuote()" data-i18n="share"></button>
+    <button onclick="window.print()" data-i18n="print"></button>
+  </div>
+  <p class="muted noprint" data-i18n="no_proff_note"></p>
+</section>
+
+<!-- ============ CENY ============ -->
+<section class="tab" id="t-ceny">
+  <div class="card">
+    <h2 data-i18n="prices_h"></h2>
+    <p class="muted" id="priceInfo"></p>
+    <div class="btns"><button class="solid" id="btnUpd" onclick="updatePrices()" data-i18n="update"></button></div>
+    <div id="priceList" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="add_prod_h"></h2>
+    <label data-i18n="np_name"></label><input id="npName" data-i18n-ph="np_name_ph">
+    <label data-i18n="np_url"></label><input id="npUrl" placeholder="https://...">
+    <label class="chk"><input type="checkbox" id="npProff" checked> <span data-i18n="np_proff"></span></label>
+    <div class="row">
+      <div><label data-i18n="np_cat"></label><select id="npCat"></select></div>
+      <div><label data-i18n="np_shop"></label><select id="npShop"><option>Modena</option><option>Flisekompaniet</option></select></div>
+    </div>
+    <div class="row3">
+      <div><label data-i18n="np_pack"></label><input id="npPack" type="number" inputmode="decimal"></div>
+      <div><label data-i18n="np_use"></label><input id="npUse" type="number" inputmode="decimal" step="0.1"></div>
+      <div><label data-i18n="np_price"></label><input id="npPrice" type="number" inputmode="decimal"></div>
+    </div>
+    <p class="muted" data-i18n="np_hint"></p>
+    <div class="btns"><button onclick="addProduct()" data-i18n="add"></button></div>
+  </div>
+</section>
+
+<!-- ============ NASTAVENÍ ============ -->
+<section class="tab" id="t-nast">
+  <div class="card">
+    <h2 data-i18n="lang_h"></h2>
+    <div class="row">
+      <div><label data-i18n="lang_app"></label><select id="lang"></select></div>
+      <div><label data-i18n="lang_quote"></label><select id="qlang"></select></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="disc_h"></h2>
+    <div class="row">
+      <div><label>Flisekompaniet (%)</label><input id="discFlisekompaniet" type="number" inputmode="decimal"></div>
+      <div><label>Modena (%)</label><input id="discModena" type="number" inputmode="decimal"></div>
+    </div>
+  </div>
+  <div class="card"><h2 data-i18n="defaults_h"></h2><div id="defaultsBox"></div></div>
+  <div class="card">
+    <h2 data-i18n="work_h"></h2>
+    <div class="row">
+      <div><label data-i18n="lab_floor"></label><input id="labFloor" type="number" inputmode="decimal"></div>
+      <div><label data-i18n="lab_wall"></label><input id="labWall" type="number" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div><label data-i18n="waste"></label><input id="waste" type="number" inputmode="decimal"></div>
+      <div><label data-i18n="clip_sp"></label><input id="clipSpacing" type="number" inputmode="decimal"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="withMva"> <span data-i18n="with_mva"></span></label>
+    <p class="muted" data-i18n="mva_hint"></p>
+  </div>
+  <div class="card">
+    <h2 data-i18n="newsurf_h"></h2>
+    <div class="row3">
+      <div><label data-i18n="joint"></label><input id="dJoint" type="number" inputmode="decimal"></div>
+      <div><label data-i18n="thick"></label><input id="dThick" type="number" inputmode="decimal"></div>
+      <div><label data-i18n="bed"></label><input id="dBed" type="number" inputmode="decimal"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="firm_h"></h2>
+    <label data-i18n="firm"></label><input id="firm">
+    <label data-i18n="firm_contact"></label><input id="firmContact" data-i18n-ph="firm_contact_ph">
+  </div>
+  <p class="muted" data-i18n="local_note"></p>
+</section>
+
+</main>
+<nav>
+  <button class="on" data-t="t-zakazka" onclick="show('t-zakazka')" data-i18n="tab_job"></button>
+  <button data-t="t-ja" onclick="show('t-ja')" data-i18n="tab_me"></button>
+  <button data-t="t-zak" onclick="show('t-zak')" data-i18n="tab_cust"></button>
+  <button data-t="t-ceny" onclick="show('t-ceny')" data-i18n="tab_prices"></button>
+  <button data-t="t-nast" onclick="show('t-nast')" data-i18n="tab_set"></button>
+</nav>
+
+<script src="i18n.js"></script>
+<script>
+'use strict';
+const CAT_KEYS = ['lim', 'fug', 'silikon', 'avretting', 'spony'];
+const MVA = 1.25;
+const LOCALE = { cs: 'cs-CZ', en: 'en-GB', nb: 'nb-NO' };
+const $ = id => document.getElementById(id);
+const num = (v, d=0) => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : d; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kr = v => Math.round(v).toLocaleString('nb-NO') + ' kr';
+const fmtM2 = v => (Math.round(v * 10) / 10).toLocaleString('nb-NO') + ' m²';
+
+const DEFAULT_SETTINGS = {
+  lang: 'cs', qlang: 'nb',
+  disc: { Flisekompaniet: 35, Modena: 35 },
+  labFloor: 0, labWall: 0, waste: 10, clipSpacing: 30, withMva: true,
+  dJoint: 3, dThick: 9, dBed: 4,
+  firm: '', firmContact: '',
+  defaults: { lim: 'lim-f1-multi', fug: 'fug-pci-nanofug', silikon: 'sil-pci-silcofug-hvit', avretting: 'avr-f1-finflyt', spony: 'clip-raimondi-15-100' }
+};
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+let S = Object.assign(structuredClone(DEFAULT_SETTINGS), load('fk_settings', {}));
+S.disc = Object.assign({}, DEFAULT_SETTINGS.disc, S.disc); S.defaults = Object.assign({}, DEFAULT_SETTINGS.defaults, S.defaults);
+let JOB = load('fk_job', null) || newJobObj();
+let BASE = [];
+let CUSTOM = load('fk_custom', []);
+let PRICES = load('fk_prices', { aktualizovano: null, ceny: {} });
+let MANUAL = load('fk_manual', {});
+let USE = load('fk_use', {});
+
+/* ---------- jazyk ---------- */
+const tr = (lang, k, vars) => {
+  let s = (I18N[lang] && I18N[lang][k]) ?? I18N.cs[k] ?? k;
+  if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b);
+  return s;
+};
+const t = (k, vars) => tr(S.lang, k, vars);   // aplikace
+const q = (k, vars) => tr(S.qlang, k, vars);  // nabídka pro zákazníka
+const cat = c => t('cat_' + c);
+function applyLang() {
+  document.documentElement.lang = S.lang === 'nb' ? 'nb' : S.lang;
+  document.querySelectorAll('[data-i18n]').forEach(e => e.innerHTML = t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
+  const opts = sel => Object.keys(I18N).map(l => `<option value="${l}" ${l === sel ? 'selected' : ''}>${I18N[l]._name}</option>`).join('');
+  $('lang').innerHTML = opts(S.lang); $('qlang').innerHTML = opts(S.qlang);
+  $('langQuick').innerHTML = Object.keys(I18N).map(l => `<option value="${l}" ${l === S.lang ? 'selected' : ''}>${l === 'nb' ? 'NO' : l.toUpperCase()}</option>`).join('');
+  $('npCat').innerHTML = CAT_KEYS.map(k => `<option value="${k}">${cat(k)}</option>`).join('');
+  renderDefaults(); renderSurfaces(); renderPrices(); calc();
+}
+function setLang(l) { S.lang = l; saveSettings(); applyLang(); }
+
+function newJobObj() { return { name: '', customer: '', silM: 0, surfaces: [] }; }
+function products() { return [...BASE, ...CUSTOM]; }
+function prod(id) { return products().find(p => p.id === id); }
+function byCat(c) { return products().filter(p => p.kategorie === c); }
+// běžná (zákaznická) cena za balení s MVA
+function priceOf(p) {
+  let v;
+  if (MANUAL[p.id] != null && MANUAL[p.id] !== '') v = num(MANUAL[p.id]);
+  else { const c = PRICES.ceny[p.id]; v = c && c.cena != null ? c.cena : (p.cena ?? 0); }
+  if (p.proffZadano) { const d = num(S.disc[p.obchod]) / 100; v = d < 1 ? v / (1 - d) : v; }
+  return v;
+}
+function useOf(p) { return USE[p.id] != null && USE[p.id] !== '' ? num(USE[p.id]) : p.spotreba; }
+const isFloor = s => s.type === 'floor' || s.type === 'Podlaha';
+
+/* ---------- plochy ---------- */
+function addSurface(type) {
+  const floor = type === 'floor';
+  JOB.surfaces.push({ id: Date.now() + Math.random(), type, name: '', area: 0, tw: floor ? 60 : 30, th: 60,
+    joint: S.dJoint, thick: S.dThick, bed: S.dBed, lim: null, fug: null, avr: false, avrMm: 5, avrProd: null, clips: floor });
+  saveJob(); renderSurfaces(); calc();
+}
+function delSurface(i) { if (!confirm(t('del_surface'))) return; JOB.surfaces.splice(i, 1); saveJob(); renderSurfaces(); calc(); }
+function setS(i, k, v) { JOB.surfaces[i][k] = v; saveJob(); calc(); }
+function prodOptions(c, sel) {
+  return `<option value="">${t('default_x')} (${esc(prod(S.defaults[c])?.nazev || '—')})</option>` +
+    byCat(c).map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.nazev)}</option>`).join('');
+}
+function renderSurfaces() {
+  const box = $('surfaces');
+  if (!JOB.surfaces.length) { box.innerHTML = `<p class="muted">${t('no_surfaces')}</p>`; return; }
+  box.innerHTML = JOB.surfaces.map((s, i) => {
+    const typ = isFloor(s) ? t('floor') : t('wall');
+    return `<div class="surf">
+    <div class="surf-h"><input value="${esc(s.name)}" placeholder="${esc(typ)}" onchange="setS(${i},'name',this.value)"><span class="pill">${esc(typ)}</span><button class="del" onclick="delSurface(${i})">✕</button></div>
+    <div class="row3">
+      <div><label>${t('area')}</label><input type="number" inputmode="decimal" step="0.1" value="${s.area || ''}" oninput="setS(${i},'area',num(this.value))"></div>
+      <div><label>${t('tile_w')}</label><input type="number" inputmode="decimal" value="${s.tw}" oninput="setS(${i},'tw',num(this.value))"></div>
+      <div><label>${t('tile_h')}</label><input type="number" inputmode="decimal" value="${s.th}" oninput="setS(${i},'th',num(this.value))"></div>
+    </div>
+    <div class="row3">
+      <div><label>${t('joint')}</label><input type="number" inputmode="decimal" step="0.5" value="${s.joint}" oninput="setS(${i},'joint',num(this.value))"></div>
+      <div><label>${t('thick')}</label><input type="number" inputmode="decimal" value="${s.thick}" oninput="setS(${i},'thick',num(this.value))"></div>
+      <div><label>${t('bed')}</label><input type="number" inputmode="decimal" value="${s.bed}" oninput="setS(${i},'bed',num(this.value))"></div>
+    </div>
+    <div class="row">
+      <div><label>${t('adhesive')}</label><select onchange="setS(${i},'lim',this.value||null)">${prodOptions('lim', s.lim)}</select></div>
+      <div><label>${t('grout')}</label><select onchange="setS(${i},'fug',this.value||null)">${prodOptions('fug', s.fug)}</select></div>
+    </div>
+    <label class="chk"><input type="checkbox" ${s.clips ? 'checked' : ''} onchange="setS(${i},'clips',this.checked)"> ${t('levelling')}</label>
+    <label class="chk"><input type="checkbox" ${s.avr ? 'checked' : ''} onchange="setS(${i},'avr',this.checked);renderSurfaces()"> ${t('avretting')}</label>
+    ${s.avr ? `<div class="row">
+      <div><label>${t('avr_mm')}</label><input type="number" inputmode="decimal" value="${s.avrMm}" oninput="setS(${i},'avrMm',num(this.value))"></div>
+      <div><label>${t('product')}</label><select onchange="setS(${i},'avrProd',this.value||null)">${prodOptions('avretting', s.avrProd)}</select></div>
+    </div>` : ''}
+  </div>`;
+  }).join('');
+}
+
+/* ---------- výpočet ---------- */
+function clipsPerM2(twCm, thCm) {
+  const sp = Math.max(5, num(S.clipSpacing, 30));
+  const perTile = Math.max(1, Math.ceil(twCm / sp)) + Math.max(1, Math.ceil(thCm / sp)); // spona je sdílená mezi 2 dlaždicemi
+  return perTile / ((twCm / 100) * (thCm / 100));
+}
+function compute() {
+  const W = 1 + num(S.waste) / 100;
+  const need = {};
+  const add = (id, x) => { if (!id || !(x > 0)) return; need[id] = (need[id] || 0) + x; };
+  let floorM2 = 0, wallM2 = 0;
+  for (const s of JOB.surfaces) {
+    const a = num(s.area); if (!(a > 0)) continue;
+    if (isFloor(s)) floorM2 += a; else wallM2 += a;
+    const lim = prod(s.lim || S.defaults.lim);
+    if (lim) add(lim.id, a * num(s.bed) * useOf(lim) * W);
+    const fug = prod(s.fug || S.defaults.fug);
+    if (fug && s.tw > 0 && s.th > 0) {
+      const w = s.tw * 10, h = s.th * 10;
+      add(fug.id, a * ((w + h) / (w * h)) * num(s.joint) * num(s.thick) * useOf(fug) * W);
+    }
+    if (s.avr) { const p = prod(s.avrProd || S.defaults.avretting); if (p) add(p.id, a * num(s.avrMm) * useOf(p) * W); }
+    if (s.clips && s.tw > 0 && s.th > 0) { const p = prod(S.defaults.spony); if (p) add(p.id, a * clipsPerM2(s.tw, s.th) * W); }
+  }
+  const sil = prod(S.defaults.silikon);
+  if (sil && num(JOB.silM) > 0) add(sil.id, num(JOB.silM) / Math.max(1, useOf(sil)) * W);
+
+  const mvaF = S.withMva ? 1 : 1 / MVA;
+  const lines = Object.entries(need).map(([id, x]) => {
+    const p = prod(id);
+    const packs = Math.max(1, Math.ceil(x / (p.balení || 1) - 1e-9));
+    const web = priceOf(p) * mvaF;
+    const d = num(S.disc[p.obchod]) / 100;
+    return { p, q: x, packs, webT: web * packs, proffT: web * (1 - d) * packs };
+  }).sort((a, b) => CAT_KEYS.indexOf(a.p.kategorie) - CAT_KEYS.indexOf(b.p.kategorie));
+  const labF = num(S.labFloor) * floorM2 * (S.withMva ? MVA : 1);
+  const labW = num(S.labWall) * wallM2 * (S.withMva ? MVA : 1);
+  const matWeb = lines.reduce((s, l) => s + l.webT, 0);
+  const matProff = lines.reduce((s, l) => s + l.proffT, 0);
+  return { lines, floorM2, wallM2, labF, labW, matWeb, matProff, total: matWeb + labF + labW };
+}
+function qtyTxt(l) {
+  if (l.p.kategorie === 'silikon') return `${(Math.round(l.q * 10) / 10).toLocaleString(LOCALE[S.lang])} ${t('cartridges')}`;
+  return l.p.jednotka === 'ks' ? `${Math.ceil(l.q)} ${S.lang === 'cs' ? 'ks' : S.lang === 'nb' ? 'stk' : 'pcs'}` : `${(Math.round(l.q * 10) / 10).toLocaleString(LOCALE[S.lang])} kg`;
+}
+function calc() {
+  const r = compute();
+  const m = S.withMva ? t('incl') : t('excl');
+  $('hdrJob').textContent = JOB.name ? '· ' + JOB.name : '';
+  $('sumShort').innerHTML = `<table>
+      <tr><td>${t('total_area')}</td><td class="n">${fmtM2(r.floorM2 + r.wallM2)}</td></tr>
+      <tr><td>${t('mat_cust')}</td><td class="n">${kr(r.matWeb)}</td></tr>
+      <tr><td>${t('labour')}</td><td class="n">${kr(r.labF + r.labW)}</td></tr>
+      <tr class="tot"><td>${t('total_cust')} <span class="muted">${m}</span></td><td class="n big">${kr(r.total)}</td></tr>
+      <tr><td>${t('profit_mat')}</td><td class="n down">${kr(r.matWeb - r.matProff)}</td></tr>
+    </table>`;
+  $('matTable').innerHTML = r.lines.length ? `
+    <table><tr><th>${t('col_product')}</th><th class="n">${t('col_need')}</th><th class="n">${t('col_packs')}</th><th class="n">${t('col_proff')}</th><th class="n">${t('col_web')}</th></tr>
+    ${r.lines.map(l => `<tr><td>${esc(l.p.nazev)}<br><span class="muted">${esc(l.p.obchod)} · ${cat(l.p.kategorie)}</span></td>
+      <td class="n">${qtyTxt(l)}</td><td class="n">${l.packs}×</td><td class="n">${kr(l.proffT)}</td><td class="n muted">${kr(l.webT)}</td></tr>`).join('')}
+    <tr class="tot"><td colspan="3">${t('total')}</td><td class="n">${kr(r.matProff)}</td><td class="n muted">${kr(r.matWeb)}</td></tr></table>
+    <p class="muted">${t('waste_note', { w: num(S.waste) })} ${t('prices_are', { m })}</p>` : `<p class="muted">${t('nothing_yet')}</p>`;
+  $('meTable').innerHTML = `<table>
+    <tr><td>${t('me_cost')}</td><td class="n">${kr(r.matProff)}</td></tr>
+    <tr><td>${t('me_custpays')}</td><td class="n">${kr(r.matWeb)}</td></tr>
+    <tr><td>${t('me_profit')}</td><td class="n down">${kr(r.matWeb - r.matProff)}</td></tr>
+    <tr><td>${t('lab_floor_x')} (${fmtM2(r.floorM2)})</td><td class="n">${kr(r.labF)}</td></tr>
+    <tr><td>${t('lab_wall_x')} (${fmtM2(r.wallM2)})</td><td class="n">${kr(r.labW)}</td></tr>
+    <tr class="tot"><td>${t('total_cust')}</td><td class="n big">${kr(r.total)}</td></tr>
+    <tr class="tot"><td>${t('me_left')}</td><td class="n down">${kr(r.total - r.matProff)}</td></tr>
+  </table><p class="muted">${t('prices_are', { m })}</p>`;
+  renderQuote(r);
+}
+
+/* ---------- nabídka pro zákazníka (nikdy proff!) ---------- */
+function quoteLines(r) { return r.lines.map(l => ({ t: `${l.p.nazev} (${l.packs}×)`, v: l.webT })); }
+function renderQuote(r) {
+  const m = S.withMva ? q('q_incl') : q('q_excl');
+  const d = new Date().toLocaleDateString(LOCALE[S.qlang]);
+  $('quote').innerHTML = `
+    <h3>${esc(S.firm || q('q_title'))}</h3>
+    <div style="color:#666;font-size:13px">${esc(S.firmContact)}</div>
+    <p style="margin:10px 0"><b>${q('q_title')}</b>${JOB.name ? ' · ' + esc(JOB.name) : ''}<br>
+    ${JOB.customer ? q('q_customer') + ': ' + esc(JOB.customer) + '<br>' : ''}<span style="color:#666">${d}</span></p>
+    <table>
+      <tr><th>${q('q_materials')}</th><th class="n">${m}</th></tr>
+      ${quoteLines(r).map(x => `<tr><td>${esc(x.t)}</td><td class="n">${kr(x.v)}</td></tr>`).join('')}
+      <tr><td><b>${q('q_mat_total')}</b></td><td class="n"><b>${kr(r.matWeb)}</b></td></tr>
+      ${r.labF ? `<tr><td>${q('q_lab_floor')} (${fmtM2(r.floorM2)})</td><td class="n">${kr(r.labF)}</td></tr>` : ''}
+      ${r.labW ? `<tr><td>${q('q_lab_wall')} (${fmtM2(r.wallM2)})</td><td class="n">${kr(r.labW)}</td></tr>` : ''}
+      <tr class="tot"><td>${q('q_total')}</td><td class="n big">${kr(r.total)}</td></tr>
+    </table>`;
+}
+function quoteText() {
+  const r = compute(); const m = S.withMva ? q('q_incl') : q('q_excl');
+  let s = `${q('q_title')}${JOB.name ? ' – ' + JOB.name : ''}\n${JOB.customer ? q('q_customer') + ': ' + JOB.customer + '\n' : ''}\n${q('q_materials')} (${m}):\n`;
+  for (const x of quoteLines(r)) s += `• ${x.t}: ${kr(x.v)}\n`;
+  s += `${q('q_mat_total')}: ${kr(r.matWeb)}\n`;
+  if (r.labF) s += `${q('q_lab_floor')} (${fmtM2(r.floorM2)}): ${kr(r.labF)}\n`;
+  if (r.labW) s += `${q('q_lab_wall')} (${fmtM2(r.wallM2)}): ${kr(r.labW)}\n`;
+  s += `\n${q('q_total').toUpperCase()}: ${kr(r.total)}\n`;
+  if (S.firm) s += `\n${S.firm}${S.firmContact ? '\n' + S.firmContact : ''}`;
+  return s;
+}
+async function shareQuote() {
+  const s = quoteText();
+  try { if (navigator.share) { await navigator.share({ title: q('q_title'), text: s }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(s); alert(t('copied')); } catch { prompt(t('copy_this'), s); }
+}
+
+/* ---------- ceny ---------- */
+function findPrice(html) {
+  const blocks = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+  for (const b of blocks) {
+    try {
+      const stack = [JSON.parse(b)];
+      while (stack.length) {
+        const o = stack.pop();
+        if (!o || typeof o !== 'object') continue;
+        if (Array.isArray(o)) { stack.push(...o); continue; }
+        const ty = [].concat(o['@type'] || []);
+        if (ty.includes('Offer') && o.price != null && !isNaN(parseFloat(o.price))) return parseFloat(o.price);
+        stack.push(...Object.values(o));
+      }
+    } catch {}
+  }
+  const m = html.match(/"price"\s*:\s*"?(\d+(?:[.,]\d+)?)/);
+  return m ? parseFloat(m[1].replace(',', '.')) : null;
+}
+async function updatePrices() {
+  const b = $('btnUpd'); b.disabled = true; b.textContent = t('updating');
+  try { // 1) sdílený ceník ze serveru (aktualizuje se denně)
+    const r = await fetch('prices.json?ts=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) { const j = await r.json(); mergePrices(j.ceny, j.aktualizovano); }
+  } catch {}
+  for (const p of products()) { // 2) přímo z obchodů – jde jen v Android appce (prohlížeč blokuje CORS)
+    if (!/^https?:\/\//.test(p.url || '')) continue;
+    try {
+      const r = await fetch(p.url, { cache: 'no-store' });
+      const price = findPrice(await r.text());
+      if (price != null) mergePrices({ [p.id]: { cena: price } }, new Date().toISOString());
+    } catch {}
+  }
+  b.disabled = false; b.textContent = t('update');
+  renderPrices(); calc();
+}
+function mergePrices(ceny, when) {
+  for (const [id, c] of Object.entries(ceny || {})) {
+    if (c.cena == null) continue;
+    const old = PRICES.ceny[id]; const prev = old?.cena;
+    PRICES.ceny[id] = { cena: c.cena, predtim: prev != null && prev !== c.cena ? prev : (old?.predtim ?? c.predtim ?? null) };
+  }
+  if (when && (!PRICES.aktualizovano || when > PRICES.aktualizovano)) PRICES.aktualizovano = when;
+  save('fk_prices', PRICES);
+}
+function renderPrices() {
+  $('priceInfo').textContent = PRICES.aktualizovano
+    ? t('last_upd') + new Date(PRICES.aktualizovano).toLocaleString(LOCALE[S.lang]) : t('never_upd');
+  const unit = u => u === 'ks' ? (S.lang === 'cs' ? 'ks' : S.lang === 'nb' ? 'stk' : 'pcs') : u;
+  $('priceList').innerHTML = CAT_KEYS.map(c => {
+    const ps = byCat(c); if (!ps.length) return '';
+    return `<h3 style="font-size:14px;color:var(--dim);margin:12px 0 4px">${cat(c)}</h3><table>` + ps.map(p => {
+      const pc = PRICES.ceny[p.id];
+      let ch = '';
+      if (pc?.predtim != null && pc.cena != null && pc.predtim !== pc.cena) {
+        const pct = (pc.cena - pc.predtim) / pc.predtim * 100;
+        ch = `<span class="${pct > 0 ? 'up' : 'down'}">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(0)} % (${t('earlier')} ${pc.predtim})</span>`;
+      }
+      const isCustom = CUSTOM.some(x => x.id === p.id);
+      const name = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:var(--txt)">${esc(p.nazev)}</a>` : esc(p.nazev);
+      return `<tr><td>${name}<br>
+        <span class="muted">${esc(p.obchod)} · ${p.balení} ${unit(p.jednotka)}${p.proffZadano ? ' · ' + t('entered_proff') : ''}${p.url ? '' : ' · ' + t('manual_tag')}</span> ${ch}
+        ${isCustom ? `<button class="del" onclick="delProduct('${esc(p.id)}')">${t('delete')}</button>` : ''}</td>
+        <td class="n" style="width:110px"><b>${kr(priceOf(p))}</b>
+        <input type="number" inputmode="decimal" placeholder="${t('manual_ph')}" value="${MANUAL[p.id] ?? ''}" style="margin-top:4px;padding:6px"
+          onchange="setManual('${esc(p.id)}',this.value)"></td>
+        <td class="n" style="width:84px"><span class="muted">${t('usage')}</span>
+        <input type="number" inputmode="decimal" step="0.1" value="${useOf(p) ?? ''}" style="margin-top:4px;padding:6px"
+          ${p.kategorie === 'spony' ? `disabled title="${esc(t('clip_use_title'))}"` : ''}
+          onchange="setUse('${esc(p.id)}',this.value)"></td></tr>`;
+    }).join('') + '</table>';
+  }).join('') + `<p class="muted">${t('prices_hint')}</p>`;
+}
+function setManual(id, v) { if (v === '') delete MANUAL[id]; else MANUAL[id] = num(v); save('fk_manual', MANUAL); renderPrices(); calc(); }
+function setUse(id, v) { if (v === '') delete USE[id]; else USE[id] = num(v); save('fk_use', USE); calc(); }
+function addProduct() {
+  const nazev = $('npName').value.trim();
+  if (!nazev) { alert(t('need_name')); return; }
+  const c = $('npCat').value;
+  const p = { id: 'c-' + Date.now(), kategorie: c, nazev, obchod: $('npShop').value,
+    balení: num($('npPack').value, 1), jednotka: ['spony', 'silikon'].includes(c) ? 'ks' : 'kg',
+    url: $('npUrl').value.trim(), spotreba: num($('npUse').value, c === 'fug' ? 1.6 : c === 'silikon' ? 12 : 1.3),
+    cena: num($('npPrice').value, 0), proffZadano: $('npProff').checked };
+  CUSTOM.push(p); save('fk_custom', CUSTOM);
+  ['npUrl', 'npName', 'npPack', 'npUse', 'npPrice'].forEach(i => $(i).value = '');
+  renderPrices(); renderDefaults(); renderSurfaces(); calc();
+}
+function delProduct(id) {
+  if (!confirm(t('del_prod_q'))) return;
+  CUSTOM = CUSTOM.filter(p => p.id !== id); save('fk_custom', CUSTOM);
+  for (const k in S.defaults) if (S.defaults[k] === id) S.defaults[k] = DEFAULT_SETTINGS.defaults[k];
+  for (const s of JOB.surfaces) for (const k of ['lim', 'fug', 'avrProd']) if (s[k] === id) s[k] = null;
+  saveSettings(); saveJob(); renderPrices(); renderDefaults(); renderSurfaces(); calc();
+}
+
+/* ---------- nastavení ---------- */
+function renderDefaults() {
+  $('defaultsBox').innerHTML = CAT_KEYS.map(c => `
+    <label>${cat(c)}</label>
+    <select onchange="S.defaults['${c}']=this.value;saveSettings();renderSurfaces();calc()">
+      ${byCat(c).map(p => `<option value="${esc(p.id)}" ${S.defaults[c] === p.id ? 'selected' : ''}>${esc(p.nazev)} · ${esc(p.obchod)}</option>`).join('')}
+    </select>`).join('');
+}
+function bindSettings() {
+  for (const shop of ['Flisekompaniet', 'Modena']) {
+    const e = $('disc' + shop); e.value = S.disc[shop];
+    e.oninput = () => { S.disc[shop] = num(e.value); saveSettings(); calc(); };
+  }
+  for (const id of ['labFloor', 'labWall', 'waste', 'clipSpacing', 'dJoint', 'dThick', 'dBed']) {
+    $(id).value = S[id]; $(id).oninput = e => { S[id] = num(e.target.value); saveSettings(); calc(); };
+  }
+  for (const id of ['firm', 'firmContact']) { $(id).value = S[id]; $(id).oninput = e => { S[id] = e.target.value; saveSettings(); calc(); }; }
+  $('withMva').checked = S.withMva; $('withMva').onchange = e => { S.withMva = e.target.checked; saveSettings(); calc(); };
+  $('lang').onchange = e => setLang(e.target.value);
+  $('langQuick').onchange = e => setLang(e.target.value);
+  $('qlang').onchange = e => { S.qlang = e.target.value; saveSettings(); calc(); };
+  $('jobName').value = JOB.name; $('jobName').oninput = e => { JOB.name = e.target.value; saveJob(); calc(); };
+  $('jobCustomer').value = JOB.customer; $('jobCustomer').oninput = e => { JOB.customer = e.target.value; saveJob(); calc(); };
+  $('silM').value = JOB.silM || ''; $('silM').oninput = e => { JOB.silM = num(e.target.value); saveJob(); calc(); };
+}
+function saveSettings() { save('fk_settings', S); }
+function saveJob() { save('fk_job', JOB); }
+function newJob() {
+  if (!confirm(t('new_job_q'))) return;
+  JOB = newJobObj(); saveJob(); bindSettings(); renderSurfaces(); calc();
+}
+function show(id) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === id));
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.t === id));
+  if (id === 't-ceny') renderPrices();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  if (!load('fk_settings', null)) { // první spuštění: jazyk podle telefonu
+    const nl = (navigator.language || '').toLowerCase();
+    S.lang = nl.startsWith('cs') || nl.startsWith('sk') ? 'cs' : /^(nb|nn|no)/.test(nl) ? 'nb' : 'en';
+    saveSettings();
+  }
+  try { BASE = await (await fetch('products.json', { cache: 'no-cache' })).json(); } catch { BASE = []; }
+  try { const r = await fetch('prices.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); mergePrices(j.ceny, j.aktualizovano); } } catch {}
+  bindSettings(); applyLang();
+  if (!JOB.surfaces.length) { addSurface('floor'); addSurface('wall'); }
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
