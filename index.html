@@ -109,6 +109,7 @@ nav button.on{color:var(--neon);box-shadow:inset 0 2px 0 var(--neon)}
   <div class="quote" id="quote"></div>
   <div class="btns noprint">
     <button class="solid" onclick="shareQuote()" data-i18n="share"></button>
+    <button class="solid" onclick="downloadPdf()" data-i18n="download_pdf"></button>
     <button onclick="window.print()" data-i18n="print"></button>
   </div>
   <p class="muted noprint" data-i18n="no_proff_note"></p>
@@ -413,6 +414,62 @@ function quoteText() {
   s += `\n${q('q_total').toUpperCase()}: ${kr(r.total)}\n`;
   if (S.firm) s += `\n${S.firm}${S.firmContact ? '\n' + S.firmContact : ''}`;
   return s;
+}
+/* ---------- PDF ke stažení (vlastní generátor: A4 s obrázkem nabídky, funguje s ě/š/å/ø) ---------- */
+function drawQuoteCanvas() {
+  const r = compute();
+  const W = 1240, H = 1754, M = 110;            // A4 @150 dpi
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const font = (px, b) => g.font = `${b ? '700 ' : ''}${px}px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
+  const txt = (s, x, y, px, b, col, al) => { font(px, b); g.fillStyle = col || '#111'; g.textAlign = al || 'left'; g.fillText(s, x, y); };
+  const fit = (s, px, maxW, b) => { font(px, b); if (g.measureText(s).width <= maxW) return s; while (s.length > 3 && g.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; };
+  const line = (y, col, w) => { g.strokeStyle = col || '#ddd'; g.lineWidth = w || 2; g.beginPath(); g.moveTo(M, y); g.lineTo(W - M, y); g.stroke(); };
+  let y = M + 40;
+  txt(fit(S.firm || q('q_title'), 48, W - 2 * M, true), M, y, 48, true); y += 42;
+  if (S.firmContact) { txt(fit(S.firmContact, 26, W - 2 * M), M, y, 26, false, '#666'); y += 40; }
+  y += 40;
+  txt(q('q_title') + (JOB.name ? ' · ' + JOB.name : ''), M, y, 34, true); y += 44;
+  if (JOB.customer) { txt(q('q_customer') + ': ' + JOB.customer, M, y, 28); y += 40; }
+  txt(new Date().toLocaleDateString(LOCALE[S.qlang]), M, y, 26, false, '#666'); y += 60;
+  const m = S.withMva ? q('q_incl') : q('q_excl');
+  txt(q('q_materials'), M, y, 24, false, '#666'); txt(m, W - M, y, 24, false, '#666', 'right'); y += 18; line(y); y += 46;
+  const row = (a, b, bold, px) => { txt(fit(a, px || 28, W - 2 * M - 260, bold), M, y, px || 28, bold); txt(b, W - M, y, px || 28, bold, '#111', 'right'); y += 22; line(y); y += 46; };
+  for (const x of quoteLines(r)) { if (y > H - 300) break; row(x.t, kr(x.v)); }
+  row(q('q_mat_total'), kr(r.matWeb), true);
+  if (r.labF) row(`${q('q_lab_floor')} (${fmtM2(r.floorM2)})`, kr(r.labF));
+  if (r.labW) row(`${q('q_lab_wall')} (${fmtM2(r.wallM2)})`, kr(r.labW));
+  y += 10; txt(q('q_total'), M, y, 40, true); txt(kr(r.total), W - M, y, 40, true, '#111', 'right');
+  return c;
+}
+function makePdf(jpegBytes, imgW, imgH) {
+  const enc = new TextEncoder(); const parts = []; const offs = []; let len = 0;
+  const push = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); for (const p of [].concat(body)) push(p); push('\nendobj\n'); };
+  const pw = 595.28, ph = 841.89; // A4 v bodech
+  const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4, [`<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`, jpegBytes, '\nendstream']);
+  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xref = len;
+  push(`xref\n0 6\n0000000000 65535 f \n` + [1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, '0') + ' 00000 n \n').join(''));
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function downloadPdf() {
+  const c = drawQuoteCanvas();
+  const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
+  const pdf = makePdf(new Uint8Array(await blob.arrayBuffer()), c.width, c.height);
+  const safe = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '');
+  const name = [q('q_title'), safe(JOB.name), new Date().toISOString().slice(0, 10)].filter(Boolean).join('-') + '.pdf';
+  const file = new File([pdf], name, { type: 'application/pdf' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 async function shareQuote() {
   const s = quoteText();
