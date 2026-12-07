@@ -616,11 +616,7 @@ function show(id) {
 
 /* ---------- start ---------- */
 (async function init() {
-  if (!load('fk_settings', null)) { // první spuštění: jazyk podle telefonu
-    const nl = (navigator.language || '').toLowerCase();
-    S.lang = nl.startsWith('cs') || nl.startsWith('sk') ? 'cs' : /^(nb|nn|no)/.test(nl) ? 'nb' : 'en';
-    saveSettings();
-  }
+  if (!load('fk_settings', null)) { S.lang = 'cs'; saveSettings(); } // první spuštění: vždy čeština
   try { BASE = await (await fetch('products.json', { cache: 'no-cache' })).json(); } catch { BASE = []; }
   try { const r = await fetch('prices.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); mergePrices(j.ceny, j.aktualizovano); } } catch {}
   bindSettings(); applyLang();
