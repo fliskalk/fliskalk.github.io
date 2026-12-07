@@ -197,7 +197,7 @@ nav button.on{color:var(--neon);box-shadow:inset 0 2px 0 var(--neon)}
   <button data-t="t-nast" onclick="show('t-nast')" data-i18n="tab_set"></button>
 </nav>
 
-<script src="i18n.js?v=7"></script>
+<script src="i18n.js?v=8"></script>
 <script>
 'use strict';
 const CAT_KEYS = ['lim', 'fug', 'silikon', 'avretting', 'spony'];
@@ -290,6 +290,9 @@ function renderSurfaces() {
       <div><label>${t('tile_w')}</label><input type="number" inputmode="decimal" value="${s.tw}" oninput="setS(${i},'tw',num(this.value))"></div>
       <div><label>${t('tile_h')}</label><input type="number" inputmode="decimal" value="${s.th}" oninput="setS(${i},'th',num(this.value))"></div>
     </div>
+    <label>${t('lab_price')}</label>
+    <input type="number" inputmode="decimal" value="${s.lab ?? ''}" placeholder="${num(isFloor(s) ? S.labFloor : S.labWall) || t('lab_price_ph')}"
+      oninput="setS(${i},'lab',this.value===''?null:num(this.value))">
     <div class="row3">
       <div><label>${t('joint')}</label><input type="number" inputmode="decimal" step="0.5" value="${s.joint}" oninput="setS(${i},'joint',num(this.value))"></div>
       <div><label>${t('thick')}</label><input type="number" inputmode="decimal" value="${s.thick}" oninput="setS(${i},'thick',num(this.value))"></div>
@@ -319,10 +322,12 @@ function compute() {
   const W = 1 + num(S.waste) / 100;
   const need = {};
   const add = (id, x) => { if (!id || !(x > 0)) return; need[id] = (need[id] || 0) + x; };
-  let floorM2 = 0, wallM2 = 0;
+  let floorM2 = 0, wallM2 = 0, labF = 0, labW = 0;
+  const labMva = S.withMva ? MVA : 1;
   for (const s of JOB.surfaces) {
     const a = num(s.area); if (!(a > 0)) continue;
-    if (isFloor(s)) floorM2 += a; else wallM2 += a;
+    const rate = s.lab != null && s.lab !== '' ? num(s.lab) : num(isFloor(s) ? S.labFloor : S.labWall);
+    if (isFloor(s)) { floorM2 += a; labF += a * rate * labMva; } else { wallM2 += a; labW += a * rate * labMva; }
     const lim = prod(s.lim || S.defaults.lim);
     if (lim) add(lim.id, a * num(s.bed) * useOf(lim) * W);
     const fug = prod(s.fug || S.defaults.fug);
@@ -344,8 +349,6 @@ function compute() {
     const d = num(S.disc[p.obchod]) / 100;
     return { p, q: x, packs, webT: web * packs, proffT: web * (1 - d) * packs };
   }).sort((a, b) => CAT_KEYS.indexOf(a.p.kategorie) - CAT_KEYS.indexOf(b.p.kategorie));
-  const labF = num(S.labFloor) * floorM2 * (S.withMva ? MVA : 1);
-  const labW = num(S.labWall) * wallM2 * (S.withMva ? MVA : 1);
   const matWeb = lines.reduce((s, l) => s + l.webT, 0);
   const matProff = lines.reduce((s, l) => s + l.proffT, 0);
   return { lines, floorM2, wallM2, labF, labW, matWeb, matProff, total: matWeb + labF + labW };
