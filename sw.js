@@ -1,6 +1,6 @@
 // Offline cache. Ceny a produkty: nejdřív síť, při výpadku cache.
-const C = 'fliskalk-v6';
-const CORE = ['./', 'index.html', 'i18n.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'products.json', 'prices.json'];
+const C = 'fliskalk-v7';
+const CORE = ['./', 'index.html', 'i18n.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'products.json', 'prices.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
