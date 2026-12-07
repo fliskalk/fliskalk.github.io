@@ -48,6 +48,9 @@ nav button.on{color:var(--neon);box-shadow:inset 0 2px 0 var(--neon)}
 .surf{border:1px dashed #2c3a2c;border-radius:10px;padding:10px;margin-bottom:10px}
 .surf-h{display:flex;gap:8px;align-items:center}
 .surf-h input{flex:1}
+.prow{border-bottom:1px solid var(--line);padding:8px 0 10px}
+.prow-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.prow-p{font-weight:700;font-size:17px;white-space:nowrap}
 .pill{display:inline-block;font-size:11px;padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--dim)}
 .quote{background:#fff;color:#111;border-radius:12px;padding:16px}
 .quote h3{margin:0 0 4px}
@@ -468,7 +471,7 @@ function renderPrices() {
   const unit = u => u === 'ks' ? (S.lang === 'cs' ? 'ks' : S.lang === 'nb' ? 'stk' : 'pcs') : u;
   $('priceList').innerHTML = CAT_KEYS.map(c => {
     const ps = byCat(c); if (!ps.length) return '';
-    return `<h3 style="font-size:14px;color:var(--dim);margin:12px 0 4px">${cat(c)}</h3><table>` + ps.map(p => {
+    return `<h3 style="font-size:14px;color:var(--dim);margin:14px 0 4px">${cat(c)}</h3>` + ps.map(p => {
       const pc = PRICES.ceny[p.id];
       let ch = '';
       if (pc?.predtim != null && pc.cena != null && pc.predtim !== pc.cena) {
@@ -477,17 +480,21 @@ function renderPrices() {
       }
       const isCustom = CUSTOM.some(x => x.id === p.id);
       const name = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:var(--txt)">${esc(p.nazev)}</a>` : esc(p.nazev);
-      return `<tr><td>${name}<br>
-        <span class="muted">${esc(p.obchod)} · ${p.balení} ${unit(p.jednotka)}${p.proffZadano ? ' · ' + t('entered_proff') : ''}${p.url ? '' : ' · ' + t('manual_tag')}</span> ${ch}
-        ${isCustom ? `<button class="del" onclick="delProduct('${esc(p.id)}')">${t('delete')}</button>` : ''}</td>
-        <td class="n" style="width:110px">${priceOf(p) > 0 ? `<b>${kr(priceOf(p))}</b>` : `<b class="up">${t('no_price')}</b>`}
-        <input type="number" inputmode="decimal" placeholder="${t('manual_ph')}" value="${MANUAL[p.id] ?? ''}" style="margin-top:4px;padding:6px"
-          onchange="setManual('${esc(p.id)}',this.value)"></td>
-        <td class="n" style="width:84px"><span class="muted">${t('usage')}</span>
-        <input type="number" inputmode="decimal" step="0.1" value="${useOf(p) ?? ''}" style="margin-top:4px;padding:6px"
-          ${p.kategorie === 'spony' ? `disabled title="${esc(t('clip_use_title'))}"` : ''}
-          onchange="setUse('${esc(p.id)}',this.value)"></td></tr>`;
-    }).join('') + '</table>';
+      const useUnit = { lim: t('u_kgmm'), avretting: t('u_kgmm'), fug: t('u_density'), silikon: t('u_mcart') }[p.kategorie];
+      return `<div class="prow">
+        <div class="prow-h"><div>${name}<br>
+          <span class="muted">${esc(p.obchod)} · ${p.balení} ${unit(p.jednotka)}${p.proffZadano ? ' · ' + t('entered_proff') : ''}${p.url ? '' : ' · ' + t('manual_tag')}</span> ${ch}</div>
+          <div class="prow-p">${priceOf(p) > 0 ? kr(priceOf(p)) : `<span class="up">${t('no_price')}</span>`}</div></div>
+        <div class="row">
+          <div><label>${p.proffZadano ? t('price_proff_lbl') : t('price_manual_lbl')}</label>
+            <input type="number" inputmode="decimal" placeholder="${t('manual_ph')}" value="${MANUAL[p.id] ?? ''}" onchange="setManual('${esc(p.id)}',this.value)"></div>
+          <div>${useUnit ? `<label>${t('usage')} (${useUnit})</label>
+            <input type="number" inputmode="decimal" step="0.1" value="${useOf(p) ?? ''}" onchange="setUse('${esc(p.id)}',this.value)">`
+            : `<label>${t('usage')}</label><div class="muted" style="padding:10px 0">${t('clip_use_title')}</div>`}</div>
+        </div>
+        ${isCustom ? `<button class="del" style="margin-top:6px" onclick="delProduct('${esc(p.id)}')">${t('delete')}</button>` : ''}
+      </div>`;
+    }).join('');
   }).join('') + `<p class="muted">${t('prices_hint')}</p>`;
 }
 function setManual(id, v) { if (v === '') delete MANUAL[id]; else MANUAL[id] = num(v); save('fk_manual', MANUAL); renderPrices(); calc(); }

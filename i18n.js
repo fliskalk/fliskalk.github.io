@@ -19,7 +19,7 @@ window.I18N = {
     share: 'Sdílet / kopírovat', print: 'Tisk / PDF', no_proff_note: 'Tady nejsou žádné proff ceny, můžeš to ukázat zákazníkovi.', copied: 'Zkopírováno ✅', copy_this: 'Zkopíruj:',
     prices_h: 'Ceny materiálu', update: 'Aktualizovat ceny', updating: 'Stahuju…', last_upd: 'Naposledy aktualizováno: ', never_upd: 'Ceny ještě nebyly staženy.',
     manual_ph: 'ručně', usage: 'spotřeba', earlier: 'dřív', delete: 'smazat', del_prod_q: 'Smazat produkt?', entered_proff: 'zadáno jako proff', manual_tag: 'ručně',
-    clip_use_title: 'spony se počítají z rozměru dlaždic',
+    clip_use_title: 'počítá se z rozměru dlaždic',
     prices_hint: '„ručně“ = tvoje cena, přebije staženou (nech prázdné = automaticky).<br>Spotřeba: lepidlo / avretting = kg/m² na 1 mm · spárovačka = hustota · silikon = m na kartuši.',
     add_prod_h: 'Přidat vlastní produkt', np_name: 'Název', np_name_ph: 'např. Mapei Keraflex Maxi 25 kg', np_url: 'Odkaz na produkt (nepovinný, jen když má cenu na webu)',
     np_proff: 'Zadávám proff cenu (co platíme, třeba z účtenky)', np_cat: 'Kategorie', np_shop: 'Obchod', np_pack: 'Balení (kg / ks)', np_use: 'Spotřeba', np_price: 'Cena (kr)',
@@ -30,6 +30,7 @@ window.I18N = {
     newsurf_h: 'Výchozí hodnoty nových ploch', firm_h: 'Firma (na nabídku)', firm: 'Název firmy / jméno', firm_contact: 'Kontakt', firm_contact_ph: 'telefon / e-mail',
     lang_h: 'Jazyk', lang_app: 'Jazyk aplikace', lang_quote: 'Jazyk nabídky pro zákazníka', local_note: 'Nastavení se ukládá jen v tomhle zařízení.',
     cat_lim: 'Lepidlo', cat_fug: 'Spárovačka', cat_silikon: 'Silikon', cat_avretting: 'Avretting', cat_spony: 'Spony (levelling)',
+    u_kgmm: 'kg/m² na 1 mm', u_density: 'hustota', u_mcart: 'm na kartuši', price_manual_lbl: 'Vlastní cena (kr)', price_proff_lbl: 'Proff cena za balení (kr)',
     no_price: 'zadej cenu', missing_price: 'Chybí cena u:',
     q_title: 'Nabídka', q_customer: 'Zákazník', q_materials: 'Materiál', q_mat_total: 'Materiál celkem', q_lab_floor: 'Práce podlaha', q_lab_wall: 'Práce stěny', q_total: 'Celkem', q_incl: 'vč. DPH (MVA)', q_excl: 'bez DPH (MVA)'
   },
@@ -52,7 +53,7 @@ window.I18N = {
     share: 'Share / copy', print: 'Print / PDF', no_proff_note: 'No trade prices here, safe to show the customer.', copied: 'Copied ✅', copy_this: 'Copy:',
     prices_h: 'Material prices', update: 'Update prices', updating: 'Updating…', last_upd: 'Last updated: ', never_upd: 'Prices not downloaded yet.',
     manual_ph: 'manual', usage: 'usage', earlier: 'was', delete: 'delete', del_prod_q: 'Delete this product?', entered_proff: 'entered as trade price', manual_tag: 'manual',
-    clip_use_title: 'clips are calculated from tile size',
+    clip_use_title: 'calculated from tile size',
     prices_hint: '"manual" = your price, overrides the downloaded one (leave empty = automatic).<br>Usage: adhesive / compound = kg/m² per 1 mm · grout = density · silicone = m per cartridge.',
     add_prod_h: 'Add your own product', np_name: 'Name', np_name_ph: 'e.g. Mapei Keraflex Maxi 25 kg', np_url: 'Product link (optional, only if it has a web price)',
     np_proff: 'I am entering the trade price (what we pay, e.g. from the receipt)', np_cat: 'Category', np_shop: 'Shop', np_pack: 'Pack (kg / pcs)', np_use: 'Usage', np_price: 'Price (kr)',
@@ -63,6 +64,7 @@ window.I18N = {
     newsurf_h: 'Defaults for new surfaces', firm_h: 'Company (on the quote)', firm: 'Company / name', firm_contact: 'Contact', firm_contact_ph: 'phone / e-mail',
     lang_h: 'Language', lang_app: 'App language', lang_quote: 'Customer quote language', local_note: 'Settings are saved on this device only.',
     cat_lim: 'Adhesive', cat_fug: 'Grout', cat_silikon: 'Silicone', cat_avretting: 'Levelling compound', cat_spony: 'Clips (levelling)',
+    u_kgmm: 'kg/m² per 1 mm', u_density: 'density', u_mcart: 'm per cartridge', price_manual_lbl: 'Your own price (kr)', price_proff_lbl: 'Trade price per pack (kr)',
     no_price: 'enter price', missing_price: 'Missing price for:',
     q_title: 'Quote', q_customer: 'Customer', q_materials: 'Materials', q_mat_total: 'Materials total', q_lab_floor: 'Labour floor', q_lab_wall: 'Labour walls', q_total: 'Total', q_incl: 'incl. VAT', q_excl: 'excl. VAT'
   },
@@ -85,7 +87,7 @@ window.I18N = {
     share: 'Del / kopier', print: 'Skriv ut / PDF', no_proff_note: 'Ingen proffpriser her, trygt å vise kunden.', copied: 'Kopiert ✅', copy_this: 'Kopier:',
     prices_h: 'Materialpriser', update: 'Oppdater priser', updating: 'Henter…', last_upd: 'Sist oppdatert: ', never_upd: 'Prisene er ikke hentet ennå.',
     manual_ph: 'manuelt', usage: 'forbruk', earlier: 'før', delete: 'slett', del_prod_q: 'Slette produktet?', entered_proff: 'lagt inn som proffpris', manual_tag: 'manuelt',
-    clip_use_title: 'klips beregnes ut fra flisstørrelsen',
+    clip_use_title: 'beregnes ut fra flisstørrelsen',
     prices_hint: '«manuelt» = din pris, overstyrer den hentede (tomt = automatisk).<br>Forbruk: lim / avretting = kg/m² per 1 mm · fug = densitet · silikon = m per patron.',
     add_prod_h: 'Legg til eget produkt', np_name: 'Navn', np_name_ph: 'f.eks. Mapei Keraflex Maxi 25 kg', np_url: 'Produktlenke (valgfritt, bare hvis den har nettpris)',
     np_proff: 'Jeg legger inn proffpris (det vi betaler, f.eks. fra kvittering)', np_cat: 'Kategori', np_shop: 'Butikk', np_pack: 'Pakning (kg / stk)', np_use: 'Forbruk', np_price: 'Pris (kr)',
@@ -96,6 +98,7 @@ window.I18N = {
     newsurf_h: 'Standardverdier for nye flater', firm_h: 'Firma (på tilbudet)', firm: 'Firmanavn / navn', firm_contact: 'Kontakt', firm_contact_ph: 'telefon / e-post',
     lang_h: 'Språk', lang_app: 'Språk i appen', lang_quote: 'Språk på kundetilbud', local_note: 'Innstillingene lagres bare på denne enheten.',
     cat_lim: 'Flislim', cat_fug: 'Fugemasse', cat_silikon: 'Silikon', cat_avretting: 'Avretting', cat_spony: 'Klips (nivellering)',
+    u_kgmm: 'kg/m² per 1 mm', u_density: 'densitet', u_mcart: 'm per patron', price_manual_lbl: 'Egen pris (kr)', price_proff_lbl: 'Proffpris per pakke (kr)',
     no_price: 'legg inn pris', missing_price: 'Mangler pris for:',
     q_title: 'Tilbud', q_customer: 'Kunde', q_materials: 'Materiale', q_mat_total: 'Materiale totalt', q_lab_floor: 'Arbeid gulv', q_lab_wall: 'Arbeid vegger', q_total: 'Totalt', q_incl: 'inkl. mva', q_excl: 'eks. mva'
   }
