@@ -1,4 +1,6 @@
 [
+  { "id": "lim-alfix-letfix-plus", "kategorie": "lim", "nazev": "Alfix LetFix Plus 15 kg", "obchod": "Modena", "balení": 15, "jednotka": "kg",
+    "url": "", "spotreba": 1.0, "proffZadano": true },
   { "id": "lim-f1-multi", "kategorie": "lim", "nazev": "F1 Flislim Multi 20 kg", "obchod": "Flisekompaniet", "balení": 20, "jednotka": "kg",
     "url": "https://www.flisekompaniet.no/produkt/f1-flislim-f1-multi-20-kg/", "spotreba": 1.3 },
   { "id": "lim-pci-nanolight", "kategorie": "lim", "nazev": "PCI Nanolight 15 kg", "obchod": "Flisekompaniet", "balení": 15, "jednotka": "kg",

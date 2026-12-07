@@ -29,6 +29,7 @@ function findPrice(html) {
 
 const ceny = {};
 for (const p of products) {
+  if (!p.url || !p.url.startsWith('http')) { if (old[p.id]) ceny[p.id] = old[p.id]; continue; } // bez odkazu = jen ruční cena
   try {
     const r = await fetch(p.url, { headers: { 'User-Agent': UA }, redirect: 'follow' });
     if (!r.ok) throw new Error('HTTP ' + r.status);

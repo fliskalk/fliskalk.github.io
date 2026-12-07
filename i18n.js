@@ -30,6 +30,7 @@ window.I18N = {
     newsurf_h: 'Výchozí hodnoty nových ploch', firm_h: 'Firma (na nabídku)', firm: 'Název firmy / jméno', firm_contact: 'Kontakt', firm_contact_ph: 'telefon / e-mail',
     lang_h: 'Jazyk', lang_app: 'Jazyk aplikace', lang_quote: 'Jazyk nabídky pro zákazníka', local_note: 'Nastavení se ukládá jen v tomhle zařízení.',
     cat_lim: 'Lepidlo', cat_fug: 'Spárovačka', cat_silikon: 'Silikon', cat_avretting: 'Avretting', cat_spony: 'Spony (levelling)',
+    no_price: 'zadej cenu', missing_price: 'Chybí cena u:',
     q_title: 'Nabídka', q_customer: 'Zákazník', q_materials: 'Materiál', q_mat_total: 'Materiál celkem', q_lab_floor: 'Práce podlaha', q_lab_wall: 'Práce stěny', q_total: 'Celkem', q_incl: 'vč. DPH (MVA)', q_excl: 'bez DPH (MVA)'
   },
   en: {
@@ -62,6 +63,7 @@ window.I18N = {
     newsurf_h: 'Defaults for new surfaces', firm_h: 'Company (on the quote)', firm: 'Company / name', firm_contact: 'Contact', firm_contact_ph: 'phone / e-mail',
     lang_h: 'Language', lang_app: 'App language', lang_quote: 'Customer quote language', local_note: 'Settings are saved on this device only.',
     cat_lim: 'Adhesive', cat_fug: 'Grout', cat_silikon: 'Silicone', cat_avretting: 'Levelling compound', cat_spony: 'Clips (levelling)',
+    no_price: 'enter price', missing_price: 'Missing price for:',
     q_title: 'Quote', q_customer: 'Customer', q_materials: 'Materials', q_mat_total: 'Materials total', q_lab_floor: 'Labour floor', q_lab_wall: 'Labour walls', q_total: 'Total', q_incl: 'incl. VAT', q_excl: 'excl. VAT'
   },
   nb: {
@@ -94,6 +96,7 @@ window.I18N = {
     newsurf_h: 'Standardverdier for nye flater', firm_h: 'Firma (på tilbudet)', firm: 'Firmanavn / navn', firm_contact: 'Kontakt', firm_contact_ph: 'telefon / e-post',
     lang_h: 'Språk', lang_app: 'Språk i appen', lang_quote: 'Språk på kundetilbud', local_note: 'Innstillingene lagres bare på denne enheten.',
     cat_lim: 'Flislim', cat_fug: 'Fugemasse', cat_silikon: 'Silikon', cat_avretting: 'Avretting', cat_spony: 'Klips (nivellering)',
+    no_price: 'legg inn pris', missing_price: 'Mangler pris for:',
     q_title: 'Tilbud', q_customer: 'Kunde', q_materials: 'Materiale', q_mat_total: 'Materiale totalt', q_lab_floor: 'Arbeid gulv', q_lab_wall: 'Arbeid vegger', q_total: 'Totalt', q_incl: 'inkl. mva', q_excl: 'eks. mva'
   }
 };

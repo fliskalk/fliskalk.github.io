@@ -211,7 +211,7 @@ const DEFAULT_SETTINGS = {
   labFloor: 0, labWall: 0, waste: 10, clipSpacing: 30, withMva: true,
   dJoint: 3, dThick: 9, dBed: 4,
   firm: '', firmContact: '',
-  defaults: { lim: 'lim-f1-multi', fug: 'fug-pci-nanofug', silikon: 'sil-pci-silcofug-hvit', avretting: 'avr-f1-finflyt', spony: 'clip-raimondi-15-100' }
+  defaults: { lim: 'lim-alfix-letfix-plus', fug: 'fug-pci-nanofug', silikon: 'sil-pci-silcofug-hvit', avretting: 'avr-f1-finflyt', spony: 'clip-raimondi-15-100' }
 };
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -360,12 +360,14 @@ function calc() {
       <tr><td>${t('labour')}</td><td class="n">${kr(r.labF + r.labW)}</td></tr>
       <tr class="tot"><td>${t('total_cust')} <span class="muted">${m}</span></td><td class="n big">${kr(r.total)}</td></tr>
       <tr><td>${t('profit_mat')}</td><td class="n down">${kr(r.matWeb - r.matProff)}</td></tr>
-    </table>`;
+    </table>
+    ${r.lines.some(l => !(l.webT > 0)) ? `<p class="up">⚠ ${t('missing_price')} ${r.lines.filter(l => !(l.webT > 0)).map(l => esc(l.p.nazev)).join(', ')}</p>` : ''}`;
   $('matTable').innerHTML = r.lines.length ? `
     <table><tr><th>${t('col_product')}</th><th class="n">${t('col_need')}</th><th class="n">${t('col_packs')}</th><th class="n">${t('col_proff')}</th><th class="n">${t('col_web')}</th></tr>
     ${r.lines.map(l => `<tr><td>${esc(l.p.nazev)}<br><span class="muted">${esc(l.p.obchod)} · ${cat(l.p.kategorie)}</span></td>
       <td class="n">${qtyTxt(l)}</td><td class="n">${l.packs}×</td><td class="n">${kr(l.proffT)}</td><td class="n muted">${kr(l.webT)}</td></tr>`).join('')}
     <tr class="tot"><td colspan="3">${t('total')}</td><td class="n">${kr(r.matProff)}</td><td class="n muted">${kr(r.matWeb)}</td></tr></table>
+    ${r.lines.some(l => !(l.webT > 0)) ? `<p class="up">⚠ ${t('missing_price')} ${r.lines.filter(l => !(l.webT > 0)).map(l => esc(l.p.nazev)).join(', ')}</p>` : ''}
     <p class="muted">${t('waste_note', { w: num(S.waste) })} ${t('prices_are', { m })}</p>` : `<p class="muted">${t('nothing_yet')}</p>`;
   $('meTable').innerHTML = `<table>
     <tr><td>${t('me_cost')}</td><td class="n">${kr(r.matProff)}</td></tr>
@@ -478,7 +480,7 @@ function renderPrices() {
       return `<tr><td>${name}<br>
         <span class="muted">${esc(p.obchod)} · ${p.balení} ${unit(p.jednotka)}${p.proffZadano ? ' · ' + t('entered_proff') : ''}${p.url ? '' : ' · ' + t('manual_tag')}</span> ${ch}
         ${isCustom ? `<button class="del" onclick="delProduct('${esc(p.id)}')">${t('delete')}</button>` : ''}</td>
-        <td class="n" style="width:110px"><b>${kr(priceOf(p))}</b>
+        <td class="n" style="width:110px">${priceOf(p) > 0 ? `<b>${kr(priceOf(p))}</b>` : `<b class="up">${t('no_price')}</b>`}
         <input type="number" inputmode="decimal" placeholder="${t('manual_ph')}" value="${MANUAL[p.id] ?? ''}" style="margin-top:4px;padding:6px"
           onchange="setManual('${esc(p.id)}',this.value)"></td>
         <td class="n" style="width:84px"><span class="muted">${t('usage')}</span>
