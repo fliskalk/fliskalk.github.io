@@ -14,7 +14,7 @@ window.I18N = {
     mat_buy: 'Materiál: co koupit', col_product: 'Produkt', col_need: 'Potřeba', col_packs: 'Balení', col_proff: 'Proff', col_web: 'Web', total: 'Celkem',
     waste_note: 'Rezerva {w} % je už v potřebě.', prices_are: 'Ceny {m}.', nothing_yet: 'Zatím nic, vyplň plochy.',
     me_sum: 'Shrnutí pro mě', me_cost: 'Materiál tě stojí (proff)', me_custpays: 'Zákazník platí za materiál', me_profit: 'Zisk na materiálu',
-    lab_floor_x: 'Práce podlaha', lab_wall_x: 'Práce stěny', me_left: 'Tobě zůstane (práce + zisk)',
+    lab_floor_x: 'Práce podlaha', lab_wall_x: 'Práce stěny', lab_avr_x: 'Práce avretting', me_left: 'Tobě zůstane (práce + zisk)',
     incl: 'vč. MVA', excl: 'bez MVA', cartridges: 'kartuší',
     download_pdf: 'Stáhnout PDF', share: 'Sdílet / kopírovat', print: 'Tisk / PDF', no_proff_note: 'Tady nejsou žádné proff ceny, můžeš to ukázat zákazníkovi.', copied: 'Zkopírováno ✅', copy_this: 'Zkopíruj:',
     prices_h: 'Ceny materiálu', update: 'Aktualizovat ceny', updating: 'Stahuju…', last_upd: 'Naposledy aktualizováno: ', never_upd: 'Ceny ještě nebyly staženy.',
@@ -25,14 +25,14 @@ window.I18N = {
     np_proff: 'Zadávám proff cenu (co platíme, třeba z účtenky)', np_cat: 'Kategorie', np_shop: 'Obchod', np_pack: 'Balení (kg / ks)', np_use: 'Spotřeba', np_price: 'Cena (kr)',
     np_hint: 'Spotřeba: lim / avretting = kg na m² na 1 mm · fug = hustota (cca 1,6) · silikon = metrů na kartuši · spony = nevyplňuj.', add: 'Přidat', need_name: 'Doplň název',
     disc_h: 'Proff sleva', defaults_h: 'Výchozí produkty', work_h: 'Práce a ceny',
-    lab_floor: 'Výchozí cena práce podlaha (kr/m², bez MVA)', lab_wall: 'Výchozí cena práce stěna (kr/m², bez MVA)', lab_price: 'Naše cena práce (kr/m², bez MVA)', lab_price_ph: 'např. 900', waste: 'Rezerva na materiál (%)', clip_sp: 'Rozestup spon (cm)',
+    lab_floor: 'Výchozí cena práce podlaha (kr/m², bez MVA)', lab_wall: 'Výchozí cena práce stěna (kr/m², bez MVA)', lab_price: 'Naše cena práce (kr/m², bez MVA)', lab_avr: 'Výchozí cena práce avretting (kr/m², bez MVA)', lab_avr_price: 'Naše cena práce avretting (kr/m², bez MVA)', lab_price_ph: 'např. 900', waste: 'Rezerva na materiál (%)', clip_sp: 'Rozestup spon (cm)',
     with_mva: 'Ceny včetně MVA (25 %)', mva_hint: 'Ceny na webu jsou s MVA. Když to vypneš, všechno se ukazuje bez MVA.',
     newsurf_h: 'Výchozí hodnoty nových ploch', firm_h: 'Firma (na nabídku)', firm: 'Název firmy / jméno', firm_contact: 'Kontakt', firm_contact_ph: 'telefon / e-mail',
     lang_h: 'Jazyk', lang_app: 'Jazyk aplikace', lang_quote: 'Jazyk nabídky pro zákazníka', local_note: 'Nastavení se ukládá jen v tomhle zařízení.',
     cat_lim: 'Lepidlo', cat_fug: 'Spárovačka', cat_silikon: 'Silikon', cat_avretting: 'Avretting', cat_spony: 'Spony (levelling)',
     u_kgmm: 'kg/m² na 1 mm', u_density: 'hustota', u_mcart: 'm na kartuši', price_manual_lbl: 'Vlastní cena (kr)', price_proff_lbl: 'Proff cena za balení (kr)',
     no_price: 'zadej cenu', missing_price: 'Chybí cena u:',
-    q_title: 'Nabídka', q_customer: 'Zákazník', q_materials: 'Materiál', q_mat_total: 'Materiál celkem', q_lab_floor: 'Práce podlaha', q_lab_wall: 'Práce stěny', q_total: 'Celkem', q_incl: 'vč. DPH (MVA)', q_excl: 'bez DPH (MVA)'
+    q_title: 'Nabídka', q_customer: 'Zákazník', q_materials: 'Materiál', q_mat_total: 'Materiál celkem', q_lab_floor: 'Práce podlaha', q_lab_wall: 'Práce stěny', q_lab_avr: 'Práce avretting', q_total: 'Celkem', q_incl: 'vč. DPH (MVA)', q_excl: 'bez DPH (MVA)'
   },
   en: {
     _name: 'English',
@@ -48,7 +48,7 @@ window.I18N = {
     mat_buy: 'Materials: what to buy', col_product: 'Product', col_need: 'Needed', col_packs: 'Packs', col_proff: 'Trade', col_web: 'Retail', total: 'Total',
     waste_note: '{w} % extra is already included.', prices_are: 'Prices {m}.', nothing_yet: 'Nothing yet, fill in the surfaces.',
     me_sum: 'Summary for me', me_cost: 'Materials cost you (trade)', me_custpays: 'Customer pays for materials', me_profit: 'Profit on materials',
-    lab_floor_x: 'Labour floor', lab_wall_x: 'Labour walls', me_left: 'You keep (labour + profit)',
+    lab_floor_x: 'Labour floor', lab_wall_x: 'Labour walls', lab_avr_x: 'Labour levelling', me_left: 'You keep (labour + profit)',
     incl: 'incl. VAT', excl: 'excl. VAT', cartridges: 'cartridges',
     download_pdf: 'Download PDF', share: 'Share / copy', print: 'Print / PDF', no_proff_note: 'No trade prices here, safe to show the customer.', copied: 'Copied ✅', copy_this: 'Copy:',
     prices_h: 'Material prices', update: 'Update prices', updating: 'Updating…', last_upd: 'Last updated: ', never_upd: 'Prices not downloaded yet.',
@@ -59,14 +59,14 @@ window.I18N = {
     np_proff: 'I am entering the trade price (what we pay, e.g. from the receipt)', np_cat: 'Category', np_shop: 'Shop', np_pack: 'Pack (kg / pcs)', np_use: 'Usage', np_price: 'Price (kr)',
     np_hint: 'Usage: adhesive / compound = kg per m² per 1 mm · grout = density (about 1.6) · silicone = metres per cartridge · clips = leave empty.', add: 'Add', need_name: 'Fill in the name',
     disc_h: 'Trade discount', defaults_h: 'Default products', work_h: 'Labour and prices',
-    lab_floor: 'Default labour price floor (kr/m², excl. VAT)', lab_wall: 'Default labour price wall (kr/m², excl. VAT)', lab_price: 'Our labour price (kr/m², excl. VAT)', lab_price_ph: 'e.g. 900', waste: 'Material extra (%)', clip_sp: 'Clip spacing (cm)',
+    lab_floor: 'Default labour price floor (kr/m², excl. VAT)', lab_wall: 'Default labour price wall (kr/m², excl. VAT)', lab_price: 'Our labour price (kr/m², excl. VAT)', lab_avr: 'Default labour price levelling (kr/m², excl. VAT)', lab_avr_price: 'Our labour price levelling (kr/m², excl. VAT)', lab_price_ph: 'e.g. 900', waste: 'Material extra (%)', clip_sp: 'Clip spacing (cm)',
     with_mva: 'Prices incl. VAT (MVA 25 %)', mva_hint: 'Web prices include VAT. Turn this off to show everything excl. VAT.',
     newsurf_h: 'Defaults for new surfaces', firm_h: 'Company (on the quote)', firm: 'Company / name', firm_contact: 'Contact', firm_contact_ph: 'phone / e-mail',
     lang_h: 'Language', lang_app: 'App language', lang_quote: 'Customer quote language', local_note: 'Settings are saved on this device only.',
     cat_lim: 'Adhesive', cat_fug: 'Grout', cat_silikon: 'Silicone', cat_avretting: 'Levelling compound', cat_spony: 'Clips (levelling)',
     u_kgmm: 'kg/m² per 1 mm', u_density: 'density', u_mcart: 'm per cartridge', price_manual_lbl: 'Your own price (kr)', price_proff_lbl: 'Trade price per pack (kr)',
     no_price: 'enter price', missing_price: 'Missing price for:',
-    q_title: 'Quote', q_customer: 'Customer', q_materials: 'Materials', q_mat_total: 'Materials total', q_lab_floor: 'Labour floor', q_lab_wall: 'Labour walls', q_total: 'Total', q_incl: 'incl. VAT', q_excl: 'excl. VAT'
+    q_title: 'Quote', q_customer: 'Customer', q_materials: 'Materials', q_mat_total: 'Materials total', q_lab_floor: 'Labour floor', q_lab_wall: 'Labour walls', q_lab_avr: 'Labour levelling', q_total: 'Total', q_incl: 'incl. VAT', q_excl: 'excl. VAT'
   },
   nb: {
     _name: 'Norsk',
@@ -82,7 +82,7 @@ window.I18N = {
     mat_buy: 'Materiale: handleliste', col_product: 'Produkt', col_need: 'Behov', col_packs: 'Pakker', col_proff: 'Proff', col_web: 'Veil.', total: 'Totalt',
     waste_note: '{w} % svinn er allerede med.', prices_are: 'Priser {m}.', nothing_yet: 'Ingenting ennå, fyll inn flatene.',
     me_sum: 'Oppsummering for meg', me_cost: 'Materiale koster deg (proff)', me_custpays: 'Kunden betaler for materiale', me_profit: 'Fortjeneste på materiale',
-    lab_floor_x: 'Arbeid gulv', lab_wall_x: 'Arbeid vegger', me_left: 'Du sitter igjen med (arbeid + fortjeneste)',
+    lab_floor_x: 'Arbeid gulv', lab_wall_x: 'Arbeid vegger', lab_avr_x: 'Arbeid avretting', me_left: 'Du sitter igjen med (arbeid + fortjeneste)',
     incl: 'inkl. mva', excl: 'eks. mva', cartridges: 'patroner',
     download_pdf: 'Last ned PDF', share: 'Del / kopier', print: 'Skriv ut / PDF', no_proff_note: 'Ingen proffpriser her, trygt å vise kunden.', copied: 'Kopiert ✅', copy_this: 'Kopier:',
     prices_h: 'Materialpriser', update: 'Oppdater priser', updating: 'Henter…', last_upd: 'Sist oppdatert: ', never_upd: 'Prisene er ikke hentet ennå.',
@@ -93,13 +93,13 @@ window.I18N = {
     np_proff: 'Jeg legger inn proffpris (det vi betaler, f.eks. fra kvittering)', np_cat: 'Kategori', np_shop: 'Butikk', np_pack: 'Pakning (kg / stk)', np_use: 'Forbruk', np_price: 'Pris (kr)',
     np_hint: 'Forbruk: lim / avretting = kg per m² per 1 mm · fug = densitet (ca. 1,6) · silikon = meter per patron · klips = la stå tomt.', add: 'Legg til', need_name: 'Fyll inn navn',
     disc_h: 'Proffrabatt', defaults_h: 'Standardprodukter', work_h: 'Arbeid og priser',
-    lab_floor: 'Standard arbeidspris gulv (kr/m², eks. mva)', lab_wall: 'Standard arbeidspris vegg (kr/m², eks. mva)', lab_price: 'Vår arbeidspris (kr/m², eks. mva)', lab_price_ph: 'f.eks. 900', waste: 'Svinn (%)', clip_sp: 'Avstand klips (cm)',
+    lab_floor: 'Standard arbeidspris gulv (kr/m², eks. mva)', lab_wall: 'Standard arbeidspris vegg (kr/m², eks. mva)', lab_price: 'Vår arbeidspris (kr/m², eks. mva)', lab_avr: 'Standard arbeidspris avretting (kr/m², eks. mva)', lab_avr_price: 'Vår arbeidspris avretting (kr/m², eks. mva)', lab_price_ph: 'f.eks. 900', waste: 'Svinn (%)', clip_sp: 'Avstand klips (cm)',
     with_mva: 'Priser inkl. mva (25 %)', mva_hint: 'Nettprisene er inkl. mva. Slå av for å vise alt eks. mva.',
     newsurf_h: 'Standardverdier for nye flater', firm_h: 'Firma (på tilbudet)', firm: 'Firmanavn / navn', firm_contact: 'Kontakt', firm_contact_ph: 'telefon / e-post',
     lang_h: 'Språk', lang_app: 'Språk i appen', lang_quote: 'Språk på kundetilbud', local_note: 'Innstillingene lagres bare på denne enheten.',
     cat_lim: 'Flislim', cat_fug: 'Fugemasse', cat_silikon: 'Silikon', cat_avretting: 'Avretting', cat_spony: 'Klips (nivellering)',
     u_kgmm: 'kg/m² per 1 mm', u_density: 'densitet', u_mcart: 'm per patron', price_manual_lbl: 'Egen pris (kr)', price_proff_lbl: 'Proffpris per pakke (kr)',
     no_price: 'legg inn pris', missing_price: 'Mangler pris for:',
-    q_title: 'Tilbud', q_customer: 'Kunde', q_materials: 'Materiale', q_mat_total: 'Materiale totalt', q_lab_floor: 'Arbeid gulv', q_lab_wall: 'Arbeid vegger', q_total: 'Totalt', q_incl: 'inkl. mva', q_excl: 'eks. mva'
+    q_title: 'Tilbud', q_customer: 'Kunde', q_materials: 'Materiale', q_mat_total: 'Materiale totalt', q_lab_floor: 'Arbeid gulv', q_lab_wall: 'Arbeid vegger', q_lab_avr: 'Arbeid avretting', q_total: 'Totalt', q_incl: 'inkl. mva', q_excl: 'eks. mva'
   }
 };
