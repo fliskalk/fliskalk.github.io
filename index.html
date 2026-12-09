@@ -91,6 +91,11 @@ nav button.on{color:var(--neon);box-shadow:inset 0 2px 0 var(--neon)}
     <p class="muted" data-i18n="sil_hint"></p>
   </div>
   <div class="card">
+    <h2 data-i18n="mem_acc_h"></h2>
+    <div id="memAcc"></div>
+    <p class="muted" data-i18n="mem_acc_hint"></p>
+  </div>
+  <div class="card">
     <h2 data-i18n="result"></h2>
     <div id="sumShort"></div>
     <div class="btns"><button class="solid" onclick="show('t-ja')" data-i18n="detail_me"></button><button onclick="show('t-zak')" data-i18n="quote_btn"></button></div>
@@ -167,7 +172,7 @@ nav button.on{color:var(--neon);box-shadow:inset 0 2px 0 var(--neon)}
     </div>
     <div class="row">
       <div><label data-i18n="lab_avr"></label><input id="labAvr" type="number" inputmode="decimal"></div>
-      <div></div>
+      <div><label data-i18n="lab_mem"></label><input id="labMem" type="number" inputmode="decimal"></div>
     </div>
     <div class="row">
       <div><label data-i18n="waste"></label><input id="waste" type="number" inputmode="decimal"></div>
@@ -201,10 +206,11 @@ nav button.on{color:var(--neon);box-shadow:inset 0 2px 0 var(--neon)}
   <button data-t="t-nast" onclick="show('t-nast')" data-i18n="tab_set"></button>
 </nav>
 
-<script src="i18n.js?v=9"></script>
+<script src="i18n.js?v=10"></script>
 <script>
 'use strict';
-const CAT_KEYS = ['lim', 'fug', 'silikon', 'avretting', 'spony'];
+const CAT_KEYS = ['lim', 'fug', 'silikon', 'avretting', 'spony', 'membran', 'primer', 'paska', 'm_ror', 'm_sluk', 'm_inn', 'm_ut'];
+const MEM_ACC = [['paska', 'memTape'], ['m_ror', 'memRor'], ['m_sluk', 'memSluk'], ['m_inn', 'memInn'], ['m_ut', 'memUt']];
 const MVA = 1.25;
 const LOCALE = { cs: 'cs-CZ', en: 'en-GB', nb: 'nb-NO' };
 const $ = id => document.getElementById(id);
@@ -216,10 +222,11 @@ const fmtM2 = v => (Math.round(v * 10) / 10).toLocaleString('nb-NO') + ' m²';
 const DEFAULT_SETTINGS = {
   lang: 'cs', qlang: 'nb',
   disc: { Flisekompaniet: 35, Modena: 35 },
-  labFloor: 0, labWall: 0, labAvr: 0, waste: 10, clipSpacing: 30, withMva: true,
+  labFloor: 0, labWall: 0, labAvr: 0, labMem: 0, waste: 10, clipSpacing: 30, withMva: true,
   dJoint: 3, dThick: 9, dBed: 4,
   firm: '', firmContact: '',
-  defaults: { lim: 'lim-alfix-letfix-plus', fug: 'fug-pci-nanofug', silikon: 'sil-pci-silcofug-hvit', avretting: 'avr-f1-finflyt', spony: 'clip-raimondi-15-100' }
+  defaults: { lim: 'lim-alfix-letfix-plus', fug: 'fug-pci-nanofug', silikon: 'sil-pci-silcofug-hvit', avretting: 'avr-f1-finflyt', spony: 'clip-raimondi-15-100',
+    membran: 'mem-pci-lastogum-15', primer: 'pri-pci-gisogrund-5l', paska: 'tape-pci-100p-25', m_ror: 'mror-pci-10-24', m_sluk: 'msluk-pci-ws', m_inn: 'minn-pci', m_ut: 'mut-pci' }
 };
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -282,7 +289,14 @@ function prodOptions(c, sel) {
   return `<option value="">${t('default_x')} (${esc(prod(S.defaults[c])?.nazev || '—')})</option>` +
     byCat(c).map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.nazev)}</option>`).join('');
 }
+function renderMemAcc() {
+  $('memAcc').innerHTML = MEM_ACC.map(([c, k]) => `<div class="row">
+    <div><label>${t('acc_' + c)}</label><input type="number" inputmode="decimal" min="0" value="${JOB[k] || ''}" oninput="JOB['${k}']=num(this.value);saveJob();calc()"></div>
+    <div><label>${t('product')}</label><select onchange="JOB['${k}P']=this.value||null;saveJob();calc()">${prodOptions(c, JOB[k + 'P'])}</select></div>
+  </div>`).join('');
+}
 function renderSurfaces() {
+  renderMemAcc();
   const box = $('surfaces');
   if (!JOB.surfaces.length) { box.innerHTML = `<p class="muted">${t('no_surfaces')}</p>`; return; }
   box.innerHTML = JOB.surfaces.map((s, i) => {
@@ -307,6 +321,12 @@ function renderSurfaces() {
       <div><label>${t('grout')}</label><select onchange="setS(${i},'fug',this.value||null)">${prodOptions('fug', s.fug)}</select></div>
     </div>
     <label class="chk"><input type="checkbox" ${s.clips ? 'checked' : ''} onchange="setS(${i},'clips',this.checked)"> ${t('levelling')}</label>
+    <label class="chk"><input type="checkbox" ${s.mem ? 'checked' : ''} onchange="setS(${i},'mem',this.checked);renderSurfaces()"> ${t('membrane')}</label>
+    ${s.mem ? `<div class="row">
+      <div><label>${t('product')}</label><select onchange="setS(${i},'memProd',this.value||null)">${prodOptions('membran', s.memProd)}</select></div>
+      <div><label>${t('lab_mem_price')}</label><input type="number" inputmode="decimal" value="${s.memLab ?? ''}" placeholder="${num(S.labMem) || t('lab_price_ph')}"
+        oninput="setS(${i},'memLab',this.value===''?null:num(this.value))"></div>
+    </div>` : ''}
     <label class="chk"><input type="checkbox" ${s.avr ? 'checked' : ''} onchange="setS(${i},'avr',this.checked);renderSurfaces()"> ${t('avretting')}</label>
     ${s.avr ? `<div class="row">
       <div><label>${t('avr_mm')}</label><input type="number" inputmode="decimal" value="${s.avrMm}" oninput="setS(${i},'avrMm',num(this.value))"></div>
@@ -329,7 +349,7 @@ function compute() {
   const W = 1 + num(S.waste) / 100;
   const need = {};
   const add = (id, x) => { if (!id || !(x > 0)) return; need[id] = (need[id] || 0) + x; };
-  let floorM2 = 0, wallM2 = 0, labF = 0, labW = 0, avrM2 = 0, labA = 0;
+  let floorM2 = 0, wallM2 = 0, labF = 0, labW = 0, avrM2 = 0, labA = 0, memM2 = 0, labM = 0;
   const labMva = S.withMva ? MVA : 1;
   for (const s of JOB.surfaces) {
     const a = num(s.area); if (!(a > 0)) continue;
@@ -347,10 +367,20 @@ function compute() {
       const ar = s.avrLab != null && s.avrLab !== '' ? num(s.avrLab) : num(S.labAvr);
       avrM2 += a; labA += a * ar * labMva;
     }
+    if (s.mem) {
+      const p = prod(s.memProd || S.defaults.membran); if (p) add(p.id, a * useOf(p) * W);
+      const pr = prod(S.defaults.primer); if (pr) add(pr.id, a * useOf(pr) * W);
+      const mr = s.memLab != null && s.memLab !== '' ? num(s.memLab) : num(S.labMem);
+      memM2 += a; labM += a * mr * labMva;
+    }
     if (s.clips && s.tw > 0 && s.th > 0) { const p = prod(S.defaults.spony); if (p) add(p.id, a * clipsPerM2(s.tw, s.th) * W); }
   }
   const sil = prod(S.defaults.silikon);
   if (sil && num(JOB.silM) > 0) add(sil.id, num(JOB.silM) / Math.max(1, useOf(sil)) * W);
+  for (const [c, k] of MEM_ACC) {
+    const n = num(JOB[k]); const p = prod(JOB[k + 'P'] || S.defaults[c]);
+    if (p && n > 0) add(p.id, c === 'paska' ? n * W : n);
+  }
 
   const mvaF = S.withMva ? 1 : 1 / MVA;
   const lines = Object.entries(need).map(([id, x]) => {
@@ -362,10 +392,11 @@ function compute() {
   }).sort((a, b) => CAT_KEYS.indexOf(a.p.kategorie) - CAT_KEYS.indexOf(b.p.kategorie));
   const matWeb = lines.reduce((s, l) => s + l.webT, 0);
   const matProff = lines.reduce((s, l) => s + l.proffT, 0);
-  return { lines, floorM2, wallM2, labF, labW, avrM2, labA, matWeb, matProff, total: matWeb + labF + labW + labA };
+  return { lines, floorM2, wallM2, labF, labW, avrM2, labA, memM2, labM, matWeb, matProff, total: matWeb + labF + labW + labA + labM };
 }
 function qtyTxt(l) {
   if (l.p.kategorie === 'silikon') return `${(Math.round(l.q * 10) / 10).toLocaleString(LOCALE[S.lang])} ${t('cartridges')}`;
+  if (l.p.jednotka === 'l' || l.p.jednotka === 'm') return `${(Math.round(l.q * 10) / 10).toLocaleString(LOCALE[S.lang])} ${l.p.jednotka}`;
   return l.p.jednotka === 'ks' ? `${Math.ceil(l.q)} ${S.lang === 'cs' ? 'ks' : S.lang === 'nb' ? 'stk' : 'pcs'}` : `${(Math.round(l.q * 10) / 10).toLocaleString(LOCALE[S.lang])} kg`;
 }
 function calc() {
@@ -375,7 +406,7 @@ function calc() {
   $('sumShort').innerHTML = `<table>
       <tr><td>${t('total_area')}</td><td class="n">${fmtM2(r.floorM2 + r.wallM2)}</td></tr>
       <tr><td>${t('mat_cust')}</td><td class="n">${kr(r.matWeb)}</td></tr>
-      <tr><td>${t('labour')}</td><td class="n">${kr(r.labF + r.labW + r.labA)}</td></tr>
+      <tr><td>${t('labour')}</td><td class="n">${kr(r.labF + r.labW + r.labA + r.labM)}</td></tr>
       <tr class="tot"><td>${t('total_cust')} <span class="muted">${m}</span></td><td class="n big">${kr(r.total)}</td></tr>
       <tr><td>${t('profit_mat')}</td><td class="n down">${kr(r.matWeb - r.matProff)}</td></tr>
     </table>
@@ -394,6 +425,7 @@ function calc() {
     <tr><td>${t('lab_floor_x')} (${fmtM2(r.floorM2)})</td><td class="n">${kr(r.labF)}</td></tr>
     <tr><td>${t('lab_wall_x')} (${fmtM2(r.wallM2)})</td><td class="n">${kr(r.labW)}</td></tr>
     ${r.labA ? `<tr><td>${t('lab_avr_x')} (${fmtM2(r.avrM2)})</td><td class="n">${kr(r.labA)}</td></tr>` : ''}
+    ${r.labM ? `<tr><td>${t('lab_mem_x')} (${fmtM2(r.memM2)})</td><td class="n">${kr(r.labM)}</td></tr>` : ''}
     <tr class="tot"><td>${t('total_cust')}</td><td class="n big">${kr(r.total)}</td></tr>
     <tr class="tot"><td>${t('me_left')}</td><td class="n down">${kr(r.total - r.matProff)}</td></tr>
   </table><p class="muted">${t('prices_are', { m })}</p>`;
@@ -417,6 +449,7 @@ function renderQuote(r) {
       ${r.labF ? `<tr><td>${q('q_lab_floor')} (${fmtM2(r.floorM2)})</td><td class="n">${kr(r.labF)}</td></tr>` : ''}
       ${r.labW ? `<tr><td>${q('q_lab_wall')} (${fmtM2(r.wallM2)})</td><td class="n">${kr(r.labW)}</td></tr>` : ''}
       ${r.labA ? `<tr><td>${q('q_lab_avr')} (${fmtM2(r.avrM2)})</td><td class="n">${kr(r.labA)}</td></tr>` : ''}
+      ${r.labM ? `<tr><td>${q('q_lab_mem')} (${fmtM2(r.memM2)})</td><td class="n">${kr(r.labM)}</td></tr>` : ''}
       <tr class="tot"><td>${q('q_total')}</td><td class="n big">${kr(r.total)}</td></tr>
     </table>`;
 }
@@ -428,6 +461,7 @@ function quoteText() {
   if (r.labF) s += `${q('q_lab_floor')} (${fmtM2(r.floorM2)}): ${kr(r.labF)}\n`;
   if (r.labW) s += `${q('q_lab_wall')} (${fmtM2(r.wallM2)}): ${kr(r.labW)}\n`;
   if (r.labA) s += `${q('q_lab_avr')} (${fmtM2(r.avrM2)}): ${kr(r.labA)}\n`;
+  if (r.labM) s += `${q('q_lab_mem')} (${fmtM2(r.memM2)}): ${kr(r.labM)}\n`;
   s += `\n${q('q_total').toUpperCase()}: ${kr(r.total)}\n`;
   if (S.firm) s += `\n${S.firm}${S.firmContact ? '\n' + S.firmContact : ''}`;
   return s;
@@ -458,6 +492,7 @@ function drawQuoteCanvas() {
   if (r.labF) row(`${q('q_lab_floor')} (${fmtM2(r.floorM2)})`, kr(r.labF));
   if (r.labW) row(`${q('q_lab_wall')} (${fmtM2(r.wallM2)})`, kr(r.labW));
   if (r.labA) row(`${q('q_lab_avr')} (${fmtM2(r.avrM2)})`, kr(r.labA));
+  if (r.labM) row(`${q('q_lab_mem')} (${fmtM2(r.memM2)})`, kr(r.labM));
   y += 10; txt(q('q_total'), M, y, 40, true); txt(kr(r.total), W - M, y, 40, true, '#111', 'right');
   return c;
 }
@@ -555,7 +590,7 @@ function renderPrices() {
       }
       const isCustom = CUSTOM.some(x => x.id === p.id);
       const name = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:var(--txt)">${esc(p.nazev)}</a>` : esc(p.nazev);
-      const useUnit = { lim: t('u_kgmm'), avretting: t('u_kgmm'), fug: t('u_density'), silikon: t('u_mcart') }[p.kategorie];
+      const useUnit = { lim: t('u_kgmm'), avretting: t('u_kgmm'), fug: t('u_density'), silikon: t('u_mcart'), membran: 'kg/m²', primer: 'l/m²' }[p.kategorie];
       return `<div class="prow">
         <div class="prow-h"><div>${name}<br>
           <span class="muted">${esc(p.obchod)} · ${p.balení} ${unit(p.jednotka)}${p.proffZadano ? ' · ' + t('entered_proff') : ''}${p.url ? '' : ' · ' + t('manual_tag')}</span> ${ch}</div>
@@ -579,8 +614,8 @@ function addProduct() {
   if (!nazev) { alert(t('need_name')); return; }
   const c = $('npCat').value;
   const p = { id: 'c-' + Date.now(), kategorie: c, nazev, obchod: $('npShop').value,
-    balení: num($('npPack').value, 1), jednotka: ['spony', 'silikon'].includes(c) ? 'ks' : 'kg',
-    url: $('npUrl').value.trim(), spotreba: num($('npUse').value, c === 'fug' ? 1.6 : c === 'silikon' ? 12 : 1.3),
+    balení: num($('npPack').value, 1), jednotka: ['spony', 'silikon', 'm_ror', 'm_sluk', 'm_inn', 'm_ut'].includes(c) ? 'ks' : c === 'primer' ? 'l' : c === 'paska' ? 'm' : 'kg',
+    url: $('npUrl').value.trim(), spotreba: num($('npUse').value, c === 'fug' ? 1.6 : c === 'silikon' ? 12 : c === 'membran' ? 1.4 : c === 'primer' ? 0.1 : 1.3),
     cena: num($('npPrice').value, 0), proffZadano: $('npProff').checked };
   CUSTOM.push(p); save('fk_custom', CUSTOM);
   ['npUrl', 'npName', 'npPack', 'npUse', 'npPrice'].forEach(i => $(i).value = '');
@@ -590,7 +625,8 @@ function delProduct(id) {
   if (!confirm(t('del_prod_q'))) return;
   CUSTOM = CUSTOM.filter(p => p.id !== id); save('fk_custom', CUSTOM);
   for (const k in S.defaults) if (S.defaults[k] === id) S.defaults[k] = DEFAULT_SETTINGS.defaults[k];
-  for (const s of JOB.surfaces) for (const k of ['lim', 'fug', 'avrProd']) if (s[k] === id) s[k] = null;
+  for (const s of JOB.surfaces) for (const k of ['lim', 'fug', 'avrProd', 'memProd']) if (s[k] === id) s[k] = null;
+  for (const [, k] of MEM_ACC) if (JOB[k + 'P'] === id) JOB[k + 'P'] = null;
   saveSettings(); saveJob(); renderPrices(); renderDefaults(); renderSurfaces(); calc();
 }
 
@@ -607,7 +643,7 @@ function bindSettings() {
     const e = $('disc' + shop); e.value = S.disc[shop];
     e.oninput = () => { S.disc[shop] = num(e.value); saveSettings(); calc(); };
   }
-  for (const id of ['labFloor', 'labWall', 'labAvr', 'waste', 'clipSpacing', 'dJoint', 'dThick', 'dBed']) {
+  for (const id of ['labFloor', 'labWall', 'labAvr', 'labMem', 'waste', 'clipSpacing', 'dJoint', 'dThick', 'dBed']) {
     $(id).value = S[id]; $(id).oninput = e => { S[id] = num(e.target.value); saveSettings(); calc(); };
   }
   for (const id of ['firm', 'firmContact']) { $(id).value = S[id]; $(id).oninput = e => { S[id] = e.target.value; saveSettings(); calc(); }; }

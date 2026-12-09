@@ -1,5 +1,5 @@
 {
-  "aktualizovano": "2026-12-09T05:54:47.380Z",
+  "aktualizovano": "2026-12-09T15:12:26.372Z",
   "ceny": {
     "lim-f1-multi": {
       "cena": 269,
@@ -38,6 +38,106 @@
     },
     "clip-raimondi-3-250": {
       "cena": 703,
+      "predtim": null,
+      "ok": true
+    },
+    "mem-pci-lastogum-15": {
+      "cena": 1299,
+      "predtim": null,
+      "ok": true
+    },
+    "mem-pci-lastogum-8": {
+      "cena": 949,
+      "predtim": null,
+      "ok": true
+    },
+    "mem-pci-seccoral-1k-15": {
+      "cena": 2799,
+      "predtim": null,
+      "ok": true
+    },
+    "pri-pci-gisogrund-5l": {
+      "cena": 919,
+      "predtim": null,
+      "ok": true
+    },
+    "pri-pci-gisogrund-1l": {
+      "cena": 219,
+      "predtim": null,
+      "ok": true
+    },
+    "pri-f1-primer-4l": {
+      "cena": 639,
+      "predtim": null,
+      "ok": true
+    },
+    "tape-pci-100p-25": {
+      "cena": 1099,
+      "predtim": null,
+      "ok": true
+    },
+    "tape-pci-100p-50": {
+      "cena": 1829,
+      "predtim": null,
+      "ok": true
+    },
+    "tape-f1-100-25": {
+      "cena": 559,
+      "predtim": null,
+      "ok": true
+    },
+    "tape-f1-100-10": {
+      "cena": 249,
+      "predtim": null,
+      "ok": true
+    },
+    "mror-pci-10-24": {
+      "cena": 149,
+      "predtim": null,
+      "ok": true
+    },
+    "mror-pci-32-55": {
+      "cena": 149,
+      "predtim": null,
+      "ok": true
+    },
+    "mror-pci-70-110": {
+      "cena": 219,
+      "predtim": null,
+      "ok": true
+    },
+    "mror-f1-10-24": {
+      "cena": 59,
+      "predtim": null,
+      "ok": true
+    },
+    "msluk-pci-ws": {
+      "cena": 209,
+      "predtim": null,
+      "ok": true
+    },
+    "msluk-litex-90": {
+      "cena": 489,
+      "predtim": null,
+      "ok": true
+    },
+    "minn-pci": {
+      "cena": 119,
+      "predtim": null,
+      "ok": true
+    },
+    "minn-f1": {
+      "cena": 49,
+      "predtim": null,
+      "ok": true
+    },
+    "mut-pci": {
+      "cena": 119,
+      "predtim": null,
+      "ok": true
+    },
+    "mut-f1": {
+      "cena": 49,
       "predtim": null,
       "ok": true
     }
