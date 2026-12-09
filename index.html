@@ -172,7 +172,7 @@ nav button.on{color:var(--neon);box-shadow:inset 0 2px 0 var(--neon)}
     </div>
     <div class="row">
       <div><label data-i18n="lab_avr"></label><input id="labAvr" type="number" inputmode="decimal"></div>
-      <div><label data-i18n="lab_mem"></label><input id="labMem" type="number" inputmode="decimal"></div>
+      <div></div>
     </div>
     <div class="row">
       <div><label data-i18n="waste"></label><input id="waste" type="number" inputmode="decimal"></div>
@@ -206,7 +206,7 @@ nav button.on{color:var(--neon);box-shadow:inset 0 2px 0 var(--neon)}
   <button data-t="t-nast" onclick="show('t-nast')" data-i18n="tab_set"></button>
 </nav>
 
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
 <script>
 'use strict';
 const CAT_KEYS = ['lim', 'fug', 'silikon', 'avretting', 'spony', 'membran', 'primer', 'paska', 'm_ror', 'm_sluk', 'm_inn', 'm_ut'];
@@ -322,11 +322,7 @@ function renderSurfaces() {
     </div>
     <label class="chk"><input type="checkbox" ${s.clips ? 'checked' : ''} onchange="setS(${i},'clips',this.checked)"> ${t('levelling')}</label>
     <label class="chk"><input type="checkbox" ${s.mem ? 'checked' : ''} onchange="setS(${i},'mem',this.checked);renderSurfaces()"> ${t('membrane')}</label>
-    ${s.mem ? `<div class="row">
-      <div><label>${t('product')}</label><select onchange="setS(${i},'memProd',this.value||null)">${prodOptions('membran', s.memProd)}</select></div>
-      <div><label>${t('lab_mem_price')}</label><input type="number" inputmode="decimal" value="${s.memLab ?? ''}" placeholder="${num(S.labMem) || t('lab_price_ph')}"
-        oninput="setS(${i},'memLab',this.value===''?null:num(this.value))"></div>
-    </div>` : ''}
+    ${s.mem ? `<label>${t('product')}</label><select onchange="setS(${i},'memProd',this.value||null)">${prodOptions('membran', s.memProd)}</select>` : ''}
     <label class="chk"><input type="checkbox" ${s.avr ? 'checked' : ''} onchange="setS(${i},'avr',this.checked);renderSurfaces()"> ${t('avretting')}</label>
     ${s.avr ? `<div class="row">
       <div><label>${t('avr_mm')}</label><input type="number" inputmode="decimal" value="${s.avrMm}" oninput="setS(${i},'avrMm',num(this.value))"></div>
@@ -370,8 +366,7 @@ function compute() {
     if (s.mem) {
       const p = prod(s.memProd || S.defaults.membran); if (p) add(p.id, a * useOf(p) * W);
       const pr = prod(S.defaults.primer); if (pr) add(pr.id, a * useOf(pr) * W);
-      const mr = s.memLab != null && s.memLab !== '' ? num(s.memLab) : num(S.labMem);
-      memM2 += a; labM += a * mr * labMva;
+      memM2 += a;   // práce na membránu je už v ceně obkladu/dlažby
     }
     if (s.clips && s.tw > 0 && s.th > 0) { const p = prod(S.defaults.spony); if (p) add(p.id, a * clipsPerM2(s.tw, s.th) * W); }
   }
@@ -425,7 +420,6 @@ function calc() {
     <tr><td>${t('lab_floor_x')} (${fmtM2(r.floorM2)})</td><td class="n">${kr(r.labF)}</td></tr>
     <tr><td>${t('lab_wall_x')} (${fmtM2(r.wallM2)})</td><td class="n">${kr(r.labW)}</td></tr>
     ${r.labA ? `<tr><td>${t('lab_avr_x')} (${fmtM2(r.avrM2)})</td><td class="n">${kr(r.labA)}</td></tr>` : ''}
-    ${r.labM ? `<tr><td>${t('lab_mem_x')} (${fmtM2(r.memM2)})</td><td class="n">${kr(r.labM)}</td></tr>` : ''}
     <tr class="tot"><td>${t('total_cust')}</td><td class="n big">${kr(r.total)}</td></tr>
     <tr class="tot"><td>${t('me_left')}</td><td class="n down">${kr(r.total - r.matProff)}</td></tr>
   </table><p class="muted">${t('prices_are', { m })}</p>`;
@@ -449,7 +443,6 @@ function renderQuote(r) {
       ${r.labF ? `<tr><td>${q('q_lab_floor')} (${fmtM2(r.floorM2)})</td><td class="n">${kr(r.labF)}</td></tr>` : ''}
       ${r.labW ? `<tr><td>${q('q_lab_wall')} (${fmtM2(r.wallM2)})</td><td class="n">${kr(r.labW)}</td></tr>` : ''}
       ${r.labA ? `<tr><td>${q('q_lab_avr')} (${fmtM2(r.avrM2)})</td><td class="n">${kr(r.labA)}</td></tr>` : ''}
-      ${r.labM ? `<tr><td>${q('q_lab_mem')} (${fmtM2(r.memM2)})</td><td class="n">${kr(r.labM)}</td></tr>` : ''}
       <tr class="tot"><td>${q('q_total')}</td><td class="n big">${kr(r.total)}</td></tr>
     </table>`;
 }
@@ -461,7 +454,6 @@ function quoteText() {
   if (r.labF) s += `${q('q_lab_floor')} (${fmtM2(r.floorM2)}): ${kr(r.labF)}\n`;
   if (r.labW) s += `${q('q_lab_wall')} (${fmtM2(r.wallM2)}): ${kr(r.labW)}\n`;
   if (r.labA) s += `${q('q_lab_avr')} (${fmtM2(r.avrM2)}): ${kr(r.labA)}\n`;
-  if (r.labM) s += `${q('q_lab_mem')} (${fmtM2(r.memM2)}): ${kr(r.labM)}\n`;
   s += `\n${q('q_total').toUpperCase()}: ${kr(r.total)}\n`;
   if (S.firm) s += `\n${S.firm}${S.firmContact ? '\n' + S.firmContact : ''}`;
   return s;
@@ -492,7 +484,6 @@ function drawQuoteCanvas() {
   if (r.labF) row(`${q('q_lab_floor')} (${fmtM2(r.floorM2)})`, kr(r.labF));
   if (r.labW) row(`${q('q_lab_wall')} (${fmtM2(r.wallM2)})`, kr(r.labW));
   if (r.labA) row(`${q('q_lab_avr')} (${fmtM2(r.avrM2)})`, kr(r.labA));
-  if (r.labM) row(`${q('q_lab_mem')} (${fmtM2(r.memM2)})`, kr(r.labM));
   y += 10; txt(q('q_total'), M, y, 40, true); txt(kr(r.total), W - M, y, 40, true, '#111', 'right');
   return c;
 }
@@ -643,7 +634,7 @@ function bindSettings() {
     const e = $('disc' + shop); e.value = S.disc[shop];
     e.oninput = () => { S.disc[shop] = num(e.value); saveSettings(); calc(); };
   }
-  for (const id of ['labFloor', 'labWall', 'labAvr', 'labMem', 'waste', 'clipSpacing', 'dJoint', 'dThick', 'dBed']) {
+  for (const id of ['labFloor', 'labWall', 'labAvr', 'waste', 'clipSpacing', 'dJoint', 'dThick', 'dBed']) {
     $(id).value = S[id]; $(id).oninput = e => { S[id] = num(e.target.value); saveSettings(); calc(); };
   }
   for (const id of ['firm', 'firmContact']) { $(id).value = S[id]; $(id).oninput = e => { S[id] = e.target.value; saveSettings(); calc(); }; }
